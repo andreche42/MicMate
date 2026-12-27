@@ -60,11 +60,12 @@ public static class Installer
     }
 
     [SupportedOSPlatform("windows")]
-    public static int Uninstall()
+    /// <param name="window">The uninstall window, which runs from the installed file too.</param>
+    public static int Uninstall(int? window)
     {
         try
         {
-            StopRunningCopies();
+            StopRunningCopies(window);
             foreach (var shortcut in Shortcuts()) File.Delete(shortcut);
             Registry.LocalMachine.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false);
 
@@ -89,7 +90,7 @@ public static class Installer
         File.WriteAllText(Path.Combine(Path.GetTempPath(), "MicMate-setup.log"), $"{DateTime.Now:s} {e}");
 
     /// <summary>Stops the installed MicMate and its adb, which would keep their files locked.</summary>
-    private static void StopRunningCopies()
+    private static void StopRunningCopies(int? exceptProcess = null)
     {
         foreach (var process in Process.GetProcessesByName("MicMate").Concat(Process.GetProcessesByName("adb")))
         {
@@ -99,7 +100,7 @@ public static class Installer
                 {
                     if (process.Id == Environment.ProcessId ||
                         process.MainModule?.FileName.StartsWith(InstallFolder + @"\", StringComparison.OrdinalIgnoreCase) != true ||
-                        IsWaitingForUs(process)) continue;
+                        process.Id == exceptProcess) continue;
                     process.Kill();
                     process.WaitForExit(5000);
                 }
@@ -110,9 +111,6 @@ public static class Installer
             }
         }
     }
-
-    // The uninstall window is the installed MicMate.exe too, and it is showing our progress.
-    private static bool IsWaitingForUs(Process process) => process.MainWindowTitle == SetupWindow.UninstallTitle;
 
     private static IEnumerable<string> Shortcuts() =>
         new[] { Environment.SpecialFolder.CommonPrograms, Environment.SpecialFolder.CommonDesktopDirectory }

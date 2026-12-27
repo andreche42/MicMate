@@ -7,7 +7,10 @@
         WindowStartupLocation="CenterScreen">
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="24,12,24,24" Spacing="12">
-      <local:MicButton x:Name="Mic" Width="250" Height="250" HorizontalAlignment="Center" />
+      <Panel>
+        <local:MicButton x:Name="Mic" Width="250" Height="250" HorizontalAlignment="Center" />
+        <local:LanguagePicker x:Name="Language" HorizontalAlignment="Right" VerticalAlignment="Top" />
+      </Panel>
 
       <TextBlock x:Name="Headline" Classes="headline" />
       <TextBlock x:Name="Detail" Classes="body" TextAlignment="Center" Margin="12,0,12,8" />
@@ -16,10 +19,9 @@
 
       <Border x:Name="DriverCard" Classes="card attention">
         <StackPanel Spacing="10">
-          <TextBlock x:Name="DriverTitle" Classes="title" Text="The virtual microphone is missing" />
-          <TextBlock x:Name="DriverText" Classes="body"
-                     Text="It makes your phone show up as a microphone in Discord and games. You only install it once." />
-          <Button x:Name="DriverButton" Classes="filled" HorizontalAlignment="Left" Content="Install" />
+          <TextBlock x:Name="DriverTitle" Classes="title" />
+          <TextBlock x:Name="DriverText" Classes="body" />
+          <Button x:Name="DriverButton" Classes="filled" HorizontalAlignment="Left" />
         </StackPanel>
       </Border>
 
@@ -31,19 +33,17 @@
         <StackPanel Spacing="4">
           <DockPanel>
             <TextBlock x:Name="VolumeLabel" DockPanel.Dock="Right" Classes="body" />
-            <TextBlock Classes="title" Text="Microphone volume" />
+            <TextBlock x:Name="VolumeTitle" Classes="title" />
           </DockPanel>
           <Slider x:Name="Volume" Classes="material" Minimum="0" Maximum="300" Value="100"
-                  AutomationProperties.Name="Microphone volume" />
+                  AutomationProperties.LabeledBy="{Binding #VolumeTitle}" />
         </StackPanel>
       </Border>
 
       <Border x:Name="UseCard" Classes="card">
         <StackPanel Spacing="6">
-          <TextBlock Classes="title" Text="Use it in Discord and games" />
-          <TextBlock Classes="body">
-            In the audio settings, choose this microphone: <Run FontWeight="SemiBold" Text="CABLE Output" />
-          </TextBlock>
+          <TextBlock x:Name="UseTitle" Classes="title" />
+          <TextBlock Classes="body"><Run x:Name="UseText" /><Run FontWeight="SemiBold" Text=" CABLE Output" /></TextBlock>
         </StackPanel>
       </Border>
     </StackPanel>

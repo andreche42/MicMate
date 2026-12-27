@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using MicMate.App;
@@ -42,7 +43,7 @@ public class WindowTests
     {
         using var stop = new CancellationTokenSource();
         var session = new PhoneSession(new StuckAdb(new Phone(phone, "R58"), install), "", 1, () => null);
-        var window = new MainWindow(session);
+        var window = new MainWindow(session, English());
         window.Show();
         var run = session.RunAsync(stop.Token);
         await Until(() => session.Stage == stage);
@@ -60,7 +61,7 @@ public class WindowTests
         using var phone = new FakePhone { Version = 1 };
         using var stop = new CancellationTokenSource();
         var session = new PhoneSession(phone, "", 1, () => null);
-        var window = new MainWindow(session);
+        var window = new MainWindow(session, English());
         window.Show();
         var run = Task.Run(() => session.RunAsync(stop.Token));
         var headline = window.FindControl<TextBlock>("Headline")!;
@@ -86,22 +87,48 @@ public class WindowTests
     }
 
     [AvaloniaTheory]
-    [InlineData(false, null, "Install MicMate", "Install")]
-    [InlineData(false, ExitCodes.Ok, "All set!", "Open MicMate")]
-    [InlineData(false, ExitCodes.RestartNeeded, "Just one restart left", "Restart now")]
-    [InlineData(false, ExitCodes.Declined, "MicMate needs your permission", "Try again")]
-    [InlineData(true, null, "Remove MicMate?", "Remove")]
-    public async Task SetupSaysHowItWent(bool uninstall, int? result, string headline, string button)
+    [InlineData(false, SetupStage.Ready, "Install MicMate", "Install")]
+    [InlineData(false, SetupStage.Working, "Installing…", "Install")]
+    [InlineData(false, SetupStage.Done, "All set!", "Open MicMate")]
+    [InlineData(false, SetupStage.RestartNeeded, "Just one restart left", "Restart now")]
+    [InlineData(false, SetupStage.Declined, "MicMate needs your permission", "Try again")]
+    [InlineData(false, SetupStage.Failed, "Something went wrong", "Try again")]
+    [InlineData(true, SetupStage.Ready, "Remove MicMate?", "Remove")]
+    [InlineData(true, SetupStage.Done, "MicMate has been removed", "Close")]
+    public async Task SetupSaysHowItWent(bool uninstall, SetupStage stage, string headline, string button)
     {
-        var window = new SetupWindow(uninstall);
+        var window = new SetupWindow(English(), uninstall) { Stage = stage };
         window.Show();
-        if (result is { } code) window.Finish(code);
         await Task.Delay(300);
         Assert.Equal(headline, window.FindControl<TextBlock>("Headline")!.Text);
         Assert.Equal(button, window.FindControl<Button>("Go")!.Content);
-        Shoot(window, $"Setup{(uninstall ? "Remove" : "")}{result}");
+        Shoot(window, $"{(uninstall ? "Remove" : "Setup")}{stage}");
+        window.Stage = SetupStage.Ready;
         window.Close();
     }
+
+    [AvaloniaFact]
+    public async Task LanguageCanBeChangedAndIsRemembered()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"micmate-{Guid.NewGuid():N}", "settings.json");
+        var window = new SetupWindow(new Settings(path) { Italian = false }, false);
+        window.Show();
+        var headline = window.FindControl<TextBlock>("Headline")!;
+        Assert.Equal("Install MicMate", headline.Text);
+
+        var picker = window.FindControl<LanguagePicker>("Language")!;
+        var spot = picker.TranslatePoint(new Point(picker.Bounds.Width - 15, picker.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(spot, Avalonia.Input.MouseButton.Left);
+        window.MouseUp(spot, Avalonia.Input.MouseButton.Left);
+        await Until(() => headline.Text == "Installa MicMate");
+        await Task.Delay(300);
+        Shoot(window, "SetupItalian");
+        window.Close();
+        Assert.True(new Settings(path).Italian);
+    }
+
+    private static Settings English() =>
+        new(Path.Combine(Path.GetTempPath(), $"micmate-{Guid.NewGuid():N}", "settings.json")) { Italian = false };
 
     private static async Task Until(Func<bool> condition)
     {
@@ -112,6 +139,10 @@ public class WindowTests
     private static void Shoot(Window window, string name)
     {
         if (Environment.GetEnvironmentVariable("MICMATE_SHOTS") is not { } folder) return;
-        window.CaptureRenderedFrame()!.Save(Path.Combine(folder, name + ".png"));
+        // Twice the size, so the pictures stay sharp in the README.
+        var size = new PixelSize((int)window.ClientSize.Width * 2, (int)window.ClientSize.Height * 2);
+        using var picture = new RenderTargetBitmap(size, new Vector(192, 192));
+        picture.Render(window);
+        picture.Save(Path.Combine(folder, name + ".png"));
     }
 }

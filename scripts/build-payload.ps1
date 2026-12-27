@@ -29,7 +29,7 @@ foreach ($file in 'adb.exe', 'AdbWinApi.dll', 'AdbWinUsbApi.dll', 'NOTICE.txt') 
 }
 Copy-Item "$root/dist/downloads/vbcable" "$work/vbcable" -Recurse
 Copy-Item $Apk "$work/micmate.apk"
-Copy-Item "$root/THIRD-PARTY.md" $work
+Copy-Item "$root/THIRD-PARTY.md", "$root/LICENSE" $work
 
 $target = "$root/pc/MicMate.App/payload.zip"
 Remove-Item $target -ErrorAction Ignore

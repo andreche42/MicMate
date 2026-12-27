@@ -110,6 +110,31 @@
     <Setter Property="CornerRadius" Value="16" />
   </Style>
 
+  <Style Selector="ToggleButton.segment">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ToggleButton.segment.first">
+    <Setter Property="CornerRadius" Value="16,6,6,16" />
+  </Style>
+  <Style Selector="ToggleButton.segment.last">
+    <Setter Property="CornerRadius" Value="6,16,16,6" />
+  </Style>
+  <Style Selector="ToggleButton.segment /template/ ContentPresenter, ToggleButton.segment:pointerover /template/ ContentPresenter, ToggleButton.segment:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighest}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnSurfaceVariant}" />
+  </Style>
+  <Style Selector="ToggleButton.segment:checked /template/ ContentPresenter, ToggleButton.segment:checked:pointerover /template/ ContentPresenter, ToggleButton.segment:checked:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Primary}" />
+    <Setter Property="Foreground" Value="{DynamicResource OnPrimary}" />
+  </Style>
+
   <!-- Material 3 slider: a thick track, split by a thin upright handle. -->
   <Style Selector="Slider.material">
     <Setter Property="Cursor" Value="Hand" />

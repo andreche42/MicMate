@@ -1,3 +1,107 @@
+<div align="center">
+
+<img src="docs/images/logo.svg" width="128" alt="MicMate logo">
+
 # MicMate
 
-Turns your Android phone into a microphone for your Windows PC, over USB.
+**Your Android phone, as the microphone of your Windows PC.**<br>
+Plug in the USB cable and talk. It works in Discord, in games, everywhere.
+
+[![Build](https://img.shields.io/github/actions/workflow/status/andreche42/MicMate/build.yml?branch=main&style=for-the-badge&label=build&color=65558F)](https://github.com/andreche42/MicMate/actions/workflows/build.yml)
+[![Licence](https://img.shields.io/badge/licence-AGPL--3.0-65558F?style=for-the-badge)](LICENSE)
+[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-65558F?style=for-the-badge)](#-install)
+[![Android](https://img.shields.io/badge/Android-8%2B-65558F?style=for-the-badge&logo=android&logoColor=white)](#-install)
+
+**English** · [Italiano](README.it.md)
+
+[**Download**](https://github.com/andreche42/MicMate/releases) · [Install](#-install) · [Help](#-if-something-is-wrong) · [Build it yourself](#-build-it-yourself)
+
+<br>
+
+<img src="docs/images/setup.png" width="270" alt="The MicMate installer on Windows">
+&nbsp;
+<img src="docs/images/windows-connect.png" width="270" alt="MicMate for Windows showing how to connect the phone">
+&nbsp;
+<img src="docs/images/windows-live-dark.png" width="270" alt="MicMate for Windows with a phone connected, in dark theme">
+
+</div>
+
+## ✨ Features
+
+- 🔌 **USB, not Wi-Fi.** No pairing codes, no network trouble, no dropouts when the router is busy.
+- 📦 **One installer for everything.** MicMate, the USB connection and the virtual microphone driver, in one go.
+- 📲 **Puts itself on your phone.** The PC installs the Android app through the cable and opens it for you.
+- 🌙 **Works with the screen off.** Lock the phone, put it down and keep talking.
+- 🔁 **Reconnects by itself.** Unplug the cable, plug it back in, and you're live again.
+- 🎙️ **Mute from either side.** Click the microphone on the PC, or tap it on the phone.
+- 🎚️ **Volume up to 300%**, for quiet voices and distant phones.
+- 🎨 **Material You.** The phone app takes its colours from your wallpaper, and the PC app matches the phone.
+- 🌍 **English and Italian**, switchable at any time in both apps.
+- 🔒 **Private.** The Android app has no internet permission: your voice can only leave through the cable.
+
+## 🚀 Install
+
+1. Download **MicMateSetup.exe** from the [releases page](https://github.com/andreche42/MicMate/releases), open it and press **Install**.<br>
+   MicMate isn't signed with a paid certificate, so Windows may say it doesn't recognise it. Choose **More info**, then **Run anyway**.
+2. On the phone, turn on **USB debugging**. You only do this once:
+   - in **Settings › About phone**, tap **Build number** 7 times;
+   - search for **USB debugging** in Settings and turn it on.
+3. Plug the phone into the PC. When it asks, tick **Always allow** and tap **Allow**.
+4. MicMate installs and opens itself on the phone. Allow the microphone, and you're live.
+5. In Discord, or in your game's audio settings, choose **CABLE Output** as the microphone.
+
+From then on, just open MicMate on the PC and plug in the cable.
+
+<details>
+<summary><b>Prefer to install the Android app yourself?</b></summary>
+<br>
+
+Download **MicMate.apk** from the [releases page](https://github.com/andreche42/MicMate/releases), open it on the phone and allow the install.
+USB debugging is still needed, because it is what carries the sound through the cable.
+
+</details>
+
+## 🩹 If something is wrong
+
+| What happens | What to do |
+| --- | --- |
+| The PC doesn't see the phone | Try another cable: many only charge. Then check that USB debugging is still on. |
+| The phone blocks the install | On Xiaomi, Redmi and Poco, also turn on **Install via USB**, right below USB debugging. |
+| The sound stops with the screen off | Open MicMate on the phone and tap **Exempt MicMate** on the battery card. |
+| Discord doesn't show CABLE Output | Restart the PC once, then restart Discord. |
+
+## 🧠 How it works
+
+```mermaid
+flowchart LR
+    A["📱 Phone microphone"] -->|USB cable| B["💻 MicMate for Windows"]
+    B --> C["🔊 CABLE Input"]
+    C --> D["🎙️ CABLE Output"]
+    D --> E["Discord, games, anything"]
+```
+
+The phone sends uncompressed 48 kHz audio every 10 ms. The PC keeps about 50 ms in hand, so a hiccup doesn't become a gap, and plays it into a virtual microphone.
+The details are in [docs/protocol.md](docs/protocol.md).
+
+## 🛠️ Build it yourself
+
+| Folder | What's inside | Tools |
+| --- | --- | --- |
+| [`android/`](android) | The phone app: Kotlin and Jetpack Compose | JDK 21, Android SDK 36 |
+| [`pc/`](pc) | The Windows app and its installer: C# and Avalonia | .NET 10 |
+
+```powershell
+cd android; ./gradlew assembleRelease; cd ..
+./scripts/build-payload.ps1 -Apk android/app/build/outputs/apk/release/app-release.apk
+dotnet publish pc/MicMate.App -c Release -r win-x64 -o dist/publish
+```
+
+`dist/publish/MicMate.exe` is both the app and its installer. Run the tests with `dotnet test pc`.
+
+## 📄 Licence
+
+MicMate is free software under the [GNU AGPL 3.0](LICENSE).
+
+The installer also carries software by others, under its own terms: see [THIRD-PARTY.md](THIRD-PARTY.md).
+In particular, the virtual microphone is **VB-CABLE** by VB-Audio, which is not covered by MicMate's licence.
+The origin of VB-CABLE: [www.vb-cable.com](https://www.vb-cable.com). VB-CABLE is a donationware, all participations are welcome.

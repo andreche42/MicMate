@@ -25,7 +25,7 @@ public class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var uninstall = desktop.Args?.Contains("--uninstall") == true;
-            if (uninstall || Installer.ShouldInstall) desktop.MainWindow = new SetupWindow(uninstall);
+            if (uninstall || Installer.ShouldInstall) desktop.MainWindow = new SetupWindow(new Settings(), uninstall);
             else StartMicMate(desktop);
         }
         base.OnFrameworkInitializationCompleted();
@@ -40,7 +40,7 @@ public class App : Application
         var stop = new CancellationTokenSource();
         var run = Task.Run(() => session.RunAsync(stop.Token));
 
-        desktop.MainWindow = new MainWindow(session);
+        desktop.MainWindow = new MainWindow(session, new Settings());
         desktop.Exit += (_, _) =>
         {
             stop.Cancel();

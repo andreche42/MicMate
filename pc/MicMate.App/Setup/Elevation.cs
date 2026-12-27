@@ -27,7 +27,7 @@ public static class Elevation
             PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
         try
         {
-            using var process = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, $"{command} {name}")
+            using var process = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, $"{command} {name} {Environment.ProcessId}")
             {
                 UseShellExecute = true,
                 Verb = "runas",

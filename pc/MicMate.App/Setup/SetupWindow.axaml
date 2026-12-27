@@ -10,9 +10,9 @@
     <local:MicButton x:Name="Backdrop" Look="Muted" Width="620" Height="620" IsHitTestVisible="False"
                      HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-250,0,0"
                      ShowIcon="False" Opacity="0.55" />
+    <local:LanguagePicker x:Name="Language" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="20,14" ZIndex="1" />
     <DockPanel Margin="28,36,28,24">
-      <TextBlock x:Name="Credits" DockPanel.Dock="Bottom" Classes="body small" Margin="0,16,0,0"
-                 Text="The origin of VB-CABLE: www.vb-cable.com. VB-CABLE is a donationware, all participations are welcome." />
+      <TextBlock x:Name="Credits" DockPanel.Dock="Bottom" Classes="body small" Margin="0,16,0,0" />
       <Button x:Name="Go" DockPanel.Dock="Bottom" Classes="filled large" HorizontalAlignment="Stretch" />
       <StackPanel Spacing="12">
         <local:MicButton x:Name="Mic" Look="Live" Width="230" Height="230" HorizontalAlignment="Center" IsHitTestVisible="False" />
@@ -22,15 +22,15 @@
           <StackPanel Spacing="14">
             <Grid ColumnDefinitions="Auto,*">
               <Border x:Name="Badge1" Classes="badge"><TextBlock Text="1" /></Border>
-              <TextBlock Grid.Column="1" Classes="title" Margin="14,4,0,0" Text="MicMate and USB connection" />
+              <TextBlock Grid.Column="1" x:Name="Step1" Classes="title" Margin="14,4,0,0" />
             </Grid>
             <Grid ColumnDefinitions="Auto,*">
               <Border x:Name="Badge2" Classes="badge"><TextBlock Text="2" /></Border>
-              <TextBlock Grid.Column="1" Classes="title" Margin="14,4,0,0" Text="Virtual microphone" />
+              <TextBlock Grid.Column="1" x:Name="Step2" Classes="title" Margin="14,4,0,0" />
             </Grid>
             <Grid ColumnDefinitions="Auto,*">
               <Border x:Name="Badge3" Classes="badge"><TextBlock Text="3" /></Border>
-              <TextBlock Grid.Column="1" Classes="title" Margin="14,4,0,0" Text="Desktop shortcut" />
+              <TextBlock Grid.Column="1" x:Name="Step3" Classes="title" Margin="14,4,0,0" />
             </Grid>
           </StackPanel>
         </Border>

@@ -145,10 +145,11 @@ public class RealPhoneTests
     /// <summary>Waits for something with this text or description, and taps the middle of it.</summary>
     private static async Task Tap(string label, string? screenshot = null)
     {
+        var screen = "";
         for (var attempt = 0; attempt < 20; attempt++)
         {
             await Task.Delay(700);
-            var screen = await Shell("uiautomator dump /data/local/tmp/ui.xml >/dev/null && cat /data/local/tmp/ui.xml");
+            screen = await Shell("uiautomator dump /data/local/tmp/ui.xml >/dev/null && cat /data/local/tmp/ui.xml");
             var match = Regex.Match(screen,
                 $"""(?:text|content-desc)="{Regex.Escape(label)}"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]" """.TrimEnd());
             if (!match.Success) continue;
@@ -158,7 +159,8 @@ public class RealPhoneTests
             return;
         }
         await Screenshot("android-stuck");
-        Assert.Fail($"\"{label}\" is not on the screen.");
+        var texts = Regex.Matches(screen, "(?:text|content-desc)=\"([^\"]+)\"").Select(m => m.Groups[1].Value);
+        Assert.Fail($"\"{label}\" is not on the screen, which shows: {string.Join(" | ", texts)}");
     }
 
     private static Task<string> Shell(string command) => Run("shell", command);

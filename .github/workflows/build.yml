@@ -56,6 +56,7 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_7
+          ram-size: 4096M
           disable-animations: false
           script: MICMATE_ADB=$ANDROID_HOME/platform-tools/adb MICMATE_APK=$PWD/MicMate.apk dotnet test pc/MicMate.Tests --no-build --filter RealPhoneTests --logger "console;verbosity=normal" || (adb logcat -d -s MicMate AndroidRuntime ActivityManager | tail -80; exit 1)
       - uses: actions/upload-artifact@v7
@@ -140,11 +141,12 @@ jobs:
         if: always()
         with: { name: shots-windows, path: shots, if-no-files-found: ignore }
 
-  # Raising the version in pc/Directory.Build.props is all it takes to publish a release.
+  # Only when a person presses "Run workflow" on the Actions page. It prepares a draft release with
+  # the files and the notes, which that person then publishes. Until then nobody else sees it.
   # Without the signing key phones could not update from one release to the next, so none is made.
   release:
     needs: [android, windows]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.android.outputs.signed == 'true'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.android.outputs.signed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -156,6 +158,5 @@ jobs:
         with: { path: files, merge-multiple: true, pattern: MicMate* }
       - run: |
           version=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' pc/Directory.Build.props)
-          if gh release view "v$version" >/dev/null 2>&1; then echo "v$version is already out"; exit 0; fi
-          gh release create "v$version" files/MicMateSetup.exe files/MicMate.apk \
+          gh release create "v$version" files/MicMateSetup.exe files/MicMate.apk --draft \
             --target "$GITHUB_SHA" --title "MicMate $version" --notes-file docs/release-notes.md

@@ -17,7 +17,11 @@ Plug in the USB cable and talk. It works in Discord, in games, everywhere.
 
 **English** · [Italiano](README.it.md)
 
-[**Download**](https://github.com/andreche42/MicMate/releases) · [Install](#-install) · [Help](#-if-something-is-wrong) · [Build it yourself](#-build-it-yourself)
+[![Download for Windows](docs/images/download-windows.svg)](https://github.com/andreche42/MicMate/releases/latest/download/MicMateSetup.exe)
+&nbsp;
+[![Download for Android](docs/images/download-android.svg)](https://github.com/andreche42/MicMate/releases/latest/download/MicMate.apk)
+
+[Install](#-install) · [Help](#-if-something-is-wrong) · [Build it yourself](#-build-it-yourself)
 
 <br>
 

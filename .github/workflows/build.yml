@@ -2,6 +2,8 @@ name: Build
 on:
   push:
     branches: ['**']
+    # The website and the texts change nothing in the apps.
+    paths-ignore: ['docs/**', '*.md']
   pull_request:
   workflow_dispatch:
 

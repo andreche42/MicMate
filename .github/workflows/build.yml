@@ -71,8 +71,7 @@ jobs:
       - name: Print the pictures (temporary)
         run: |
           cd shots
-          for f in android-settings android-update; do convert $f.png -resize 600x $f.s.png; echo "SHOT $f"; base64 -w 3000 $f.s.png | sed 's/^/B64 /'; done
-          rm -- *.s.png
+          for f in android-settings android-update; do echo "SHOT $f"; base64 -w 3000 $f.png | sed 's/^/B64 /'; done
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: shots-android, path: shots, if-no-files-found: ignore }

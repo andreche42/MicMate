@@ -68,6 +68,11 @@ jobs:
           ram-size: 4096M
           disable-animations: false
           script: MICMATE_ADB=$ANDROID_HOME/platform-tools/adb MICMATE_APK=$PWD/MicMate.apk dotnet test pc/MicMate.Tests --no-build --filter RealPhoneTests --logger "console;verbosity=normal" || (adb logcat -d -s MicMate MicMateUpdate AndroidRuntime ActivityManager | tail -80; exit 1)
+      - name: Print the pictures (temporary)
+        run: |
+          cd shots
+          for f in android-settings android-update; do convert $f.png -resize 600x $f.s.png; echo "SHOT $f"; base64 -w 3000 $f.s.png | sed 's/^/B64 /'; done
+          rm -- *.s.png
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: shots-android, path: shots, if-no-files-found: ignore }

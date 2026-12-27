@@ -26,8 +26,8 @@
     <string name="step_4">Collega il cavo, spunta «Consenti sempre» e tocca Consenti.</string>
 
     <string name="battery_title">Attivo a schermo spento</string>
-    <string name="battery_detail">Alcuni telefoni chiudono le app per risparmiare batteria. Escludi MicMate per non perdere la voce.</string>
-    <string name="battery_action">Escludi MicMate</string>
+    <string name="battery_detail">Alcuni telefoni chiudono le app per risparmiare batteria. Lascia MicMate attivo in background per non perdere la voce.</string>
+    <string name="battery_action">Consenti in background</string>
 
     <string name="settings">Impostazioni</string>
     <string name="back">Indietro</string>

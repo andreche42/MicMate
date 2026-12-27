@@ -119,7 +119,16 @@ jobs:
 
       - name: Sound reaches other programs
         env: { MICMATE_VBCABLE: 1 }
-        run: dotnet test pc/MicMate.Tests --no-build --filter VirtualMicTests
+        run: |
+          # The privacy setting that lets programs record, off on Windows Server.
+          foreach ($hive in 'HKLM:', 'HKCU:') {
+              foreach ($part in '', '\NonPackaged') {
+                  $key = "$hive\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone$part"
+                  New-Item $key -Force | Out-Null
+                  Set-ItemProperty $key Value Allow
+              }
+          }
+          dotnet test pc/MicMate.Tests --no-build --filter VirtualMicTests
 
       - name: Open the installed app
         run: ./scripts/screenshot.ps1 -Exe "$env:ProgramFiles\MicMate\MicMate.exe" -Out shots/windows-app.png

@@ -61,7 +61,7 @@ public class RealPhoneTests
         await Tap("While using the app");
         await Tap("Allow"); // notifications
         await Tap("Next");
-        await Tap("Exempt MicMate", "android-battery");
+        await Tap("Allow in background", "android-battery");
         await Tap("Allow");
         await Tap("Next");
         await Tap("Get started", "android-usb");

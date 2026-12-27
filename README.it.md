@@ -41,7 +41,9 @@ Collega il cavo USB e parla. Funziona in Discord, nei giochi, ovunque.
 - 🌙 **Funziona a schermo spento.** Blocca il telefono, appoggialo e continua a parlare.
 - 🔁 **Si ricollega da solo.** Stacca il cavo, riattaccalo e sei di nuovo in voce.
 - 🎙️ **Muto da entrambi i lati.** Clicca il microfono sul PC, o toccalo sul telefono.
-- 🎚️ **Volume fino al 300%**, per le voci basse e i telefoni lontani.
+- 🎛️ **Tutto l'essenziale.** Scegli il microfono, alza il volume fino al 300%, riduci il rumore, elimina l'eco. Dal telefono o dal PC.
+- 🎧 **Ascoltati.** Fai risentire la tua voce sul PC per controllare come arriva.
+- 🔄 **Aggiornamenti automatici.** L'app sul PC scarica le nuove versioni da GitHub e aggiorna il telefono dal cavo.
 - 🎨 **Material You.** L'app sul telefono prende i colori dal tuo sfondo, e quella sul PC si abbina al telefono.
 - 🌍 **Italiano e inglese**, da cambiare quando vuoi in entrambe le app.
 - 🔒 **Privato.** L'app Android non ha il permesso di usare internet: la tua voce può uscire solo dal cavo.
@@ -74,7 +76,7 @@ Il Debug USB serve comunque, perché è quello che porta l'audio attraverso il c
 | --- | --- |
 | Il PC non vede il telefono | Prova un altro cavo: molti caricano e basta. Poi controlla che il Debug USB sia ancora attivo. |
 | Il telefono blocca l'installazione | Su Xiaomi, Redmi e Poco attiva anche **Installa tramite USB**, subito sotto Debug USB. |
-| L'audio si ferma a schermo spento | Apri MicMate sul telefono e tocca **Escludi MicMate** nel riquadro della batteria. |
+| L'audio si ferma a schermo spento | In MicMate sul telefono apri le **Impostazioni** e tocca **Consenti in background**. |
 | Discord non mostra CABLE Output | Riavvia il PC una volta, poi riavvia Discord. |
 
 ## 🧠 Come funziona

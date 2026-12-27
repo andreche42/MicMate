@@ -69,7 +69,7 @@ public partial class SettingsPage : UserControl
         control.IsEnabled = value is not null;
         control.IsChecked = value == true;
         text.Text = value is null
-            ? _settings.T("This phone doesn't offer it.", "Questo telefono non lo offre.")
+            ? _settings.T("Not available on this phone.", "Questo telefono non lo offre.")
             : description;
     }
 
@@ -103,11 +103,11 @@ public partial class SettingsPage : UserControl
             Mics.ItemsSource = mics;
             Mics.SelectedItem = mics.Find(m => m.Value == phone.Mic);
             ShowSwitch(Noise, NoiseText, phone.ReduceNoise,
-                T("Softens fans, keyboards and hiss.", "Attenua ventole, tastiera e fruscio."));
+                T("Reduces fan noise, keyboard sounds and hiss.", "Attenua ventole, tastiera e fruscio."));
             ShowSwitch(Echo, EchoText, phone.CancelEcho,
-                T("For when you use speakers instead of headphones.", "Per quando usi le casse invece delle cuffie."));
+                T("Useful when your PC plays sound through speakers.", "Per quando usi le casse invece delle cuffie."));
             ShowSwitch(AutoVolume, AutoVolumeText, phone.AutoVolume,
-                T("Keeps your voice at an even level.", "Mantiene la voce a un livello costante."));
+                T("Keeps your voice at a steady level.", "Mantiene la voce a un livello costante."));
         }
 
         OutputTitle.Text = T("Send your voice to", "Manda la voce a");
@@ -121,7 +121,7 @@ public partial class SettingsPage : UserControl
         Outputs.ItemsSource = outputs;
         Outputs.SelectedItem = outputs.Find(o => o.Value == _settings.OutputId) ?? outputs[0];
         HearTitle.Text = T("Hear yourself", "Ascoltati");
-        HearText.Text = T("Plays your voice on this PC too. Use headphones, or it will echo.",
+        HearText.Text = T("Plays your voice on this PC too. Use headphones to avoid echo.",
             "Fa sentire la tua voce anche su questo PC. Usa le cuffie, o farà eco.");
         Hear.IsChecked = _settings.HearYourself;
 

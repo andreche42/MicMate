@@ -37,7 +37,7 @@ public class WindowTests
     [AvaloniaTheory]
     [InlineData(PhoneState.None, InstallResult.Ok, Stage.NoPhone, "Connect your phone")]
     [InlineData(PhoneState.Unauthorized, InstallResult.Ok, Stage.Unauthorized, "Check your phone")]
-    [InlineData(PhoneState.Ready, InstallResult.BlockedByPhone, Stage.InstallBlocked, "Your phone blocked the install")]
+    [InlineData(PhoneState.Ready, InstallResult.BlockedByPhone, Stage.InstallBlocked, "Your phone blocked the installation")]
     [InlineData(PhoneState.Ready, InstallResult.Ok, Stage.WaitingForApp, "Open MicMate on your phone")]
     public async Task EachStageTellsTheUserWhatToDo(PhoneState phone, InstallResult install, Stage stage, string headline)
     {
@@ -108,7 +108,7 @@ public class WindowTests
     [InlineData(false, SetupStage.Ready, "Install MicMate", "Install")]
     [InlineData(false, SetupStage.Working, "Installing…", "Install")]
     [InlineData(false, SetupStage.Done, "All set!", "Open MicMate")]
-    [InlineData(false, SetupStage.RestartNeeded, "Just one restart left", "Restart now")]
+    [InlineData(false, SetupStage.RestartNeeded, "Restart to finish", "Restart now")]
     [InlineData(false, SetupStage.Declined, "MicMate needs your permission", "Try again")]
     [InlineData(false, SetupStage.Failed, "Something went wrong", "Try again")]
     [InlineData(true, SetupStage.Ready, "Remove MicMate?", "Remove")]

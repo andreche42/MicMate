@@ -17,7 +17,7 @@ public partial class MainWindow : Window
           "Sul telefono apri Impostazioni › Info sul telefono e tocca 7 volte «Numero build»."),
         T("Search for “USB debugging” in Settings and turn it on.",
           "Cerca «Debug USB» nelle Impostazioni e attivalo."),
-        T("When the phone asks “Allow USB debugging?”, tick “Always allow” and tap Allow.",
+        T("When the phone asks “Allow USB debugging?”, check “Always allow” and tap Allow.",
           "Quando il telefono chiede «Consentire debug USB?», spunta «Consenti sempre» e tocca Consenti."),
     ];
 
@@ -148,21 +148,21 @@ public partial class MainWindow : Window
                 T("Getting the connection ready.", "Sto preparando il collegamento.")),
             Stage.NoPhone => (
                 T("Connect your phone", "Collega il telefono"),
-                T("The first time takes these steps.\nAfter that, just plug in the cable.",
+                T("The first time, follow these steps.\nAfter that, just plug in the cable.",
                   "La prima volta servono questi passaggi.\nPoi basterà il cavo.")),
             Stage.Unauthorized => (
                 T("Check your phone", "Guarda il telefono"),
-                T("Tick “Always allow from this computer” and tap Allow.",
+                T("Check “Always allow from this computer” and tap Allow.",
                   "Spunta «Consenti sempre da questo computer» e tocca Consenti.")),
             Stage.Installing => (
                 T("Installing the app", "Installo l'app"),
                 T("Keep the phone unlocked. If it asks to confirm, accept.",
                   "Tieni il telefono sbloccato. Se chiede conferma, accetta.")),
             Stage.InstallBlocked => (
-                T("Your phone blocked the install", "Il telefono ha bloccato l'installazione"),
+                T("Your phone blocked the installation", "Il telefono ha bloccato l'installazione"),
                 T("You can fix it on the phone in a few taps.", "Si risolve dal telefono, in pochi tocchi.")),
             Stage.InstallFailed => (
-                T("The install didn't work", "Installazione non riuscita"),
+                T("Installation failed", "Installazione non riuscita"),
                 T("Check that the phone has free space and runs Android 8 or later.",
                   "Controlla che il telefono abbia spazio libero e Android 8 o successivo.")),
             Stage.WaitingForApp => (
@@ -180,7 +180,7 @@ public partial class MainWindow : Window
             "Nelle impostazioni audio scegli questo microfono:");
         RefreshDriverCard();
         UpdateTitle.Text = T($"MicMate {_update?.Version} is ready", $"MicMate {_update?.Version} è pronto");
-        UpdateText.Text = T("It takes a moment and updates your phone too.", "Ci vuole un attimo e si aggiorna anche il telefono.");
+        UpdateText.Text = T("It only takes a moment, and your phone gets updated too.", "Ci vuole un attimo e si aggiorna anche il telefono.");
         UpdateButton.Content = T("Update now", "Aggiorna ora");
 
         RetryButton.IsVisible = stage is Stage.InstallBlocked or Stage.InstallFailed or Stage.WaitingForApp;
@@ -286,11 +286,11 @@ public partial class MainWindow : Window
                   "Il microfono virtuale è installato e comparirà dopo il riavvio.")),
             null or ExitCodes.Ok => (
                 T("The virtual microphone is missing", "Manca il microfono virtuale"),
-                T("It makes your phone show up as a microphone in Discord and games. You only install it once.",
+                T("It makes your phone show up as a microphone in Discord and games. You only need to install it once.",
                   "Fa comparire il telefono come microfono in Discord e nei giochi. Si installa una volta sola.")),
             _ => (
                 T("The virtual microphone is missing", "Manca il microfono virtuale"),
-                T("It couldn't be installed. Try again and accept what Windows asks.",
+                T("The installation failed. Try again and accept the Windows prompts.",
                   "Non sono riuscito a installarlo. Riprova e accetta le richieste di Windows.")),
         };
     }

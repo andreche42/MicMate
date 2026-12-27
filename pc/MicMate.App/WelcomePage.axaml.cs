@@ -58,10 +58,10 @@ public partial class WelcomePage : UserControl
                   "Il tuo telefono Android diventa il microfono del PC. Che lingua preferisci?")),
             1 => (
                 T("Choose MicMate in your apps", "Scegli MicMate nelle tue app"),
-                T("Discord, games and other apps see your phone as one more microphone. Pick it in their audio settings.",
+                T("Discord, games and other apps see your phone as another microphone. Select it in their audio settings.",
                   "Discord, i giochi e le altre app vedono il telefono come un microfono in più. Sceglilo nelle loro impostazioni audio.")),
             _ => (
-                T("Always ready?", "Sempre pronto?"),
+                T("Start automatically?", "Sempre pronto?"),
                 T("You can change this and everything else later in Settings.",
                   "Potrai cambiare questa e tutte le altre scelte nelle Impostazioni.")),
         };

@@ -92,7 +92,7 @@ public partial class SetupWindow : Window
         string T(string english, string italian) => _settings.T(english, italian);
 
         Title = _uninstall ? T("Remove MicMate", "Rimuovi MicMate") : T("Install MicMate", "Installa MicMate");
-        Step1.Text = T("MicMate and USB connection", "MicMate e collegamento USB");
+        Step1.Text = T("MicMate and USB support", "MicMate e collegamento USB");
         Step2.Text = T("Virtual microphone", "Microfono virtuale");
         Step3.Text = T("Desktop shortcut", "Icona sul desktop");
         Credits.Text = _uninstall
@@ -113,7 +113,7 @@ public partial class SetupWindow : Window
                 T("Remove", "Rimuovi")),
             (SetupStage.Working, false) => (
                 _update ? T("Updating…", "Aggiorno…") : T("Installing…", "Installo…"),
-                T("Accept what Windows asks, including the audio driver.",
+                T("Accept the Windows prompts, including the one for the audio driver.",
                   "Accetta le richieste di Windows, anche quella per il driver audio."),
                 T("Install", "Installa")),
             (SetupStage.Working, true) => (
@@ -129,13 +129,13 @@ public partial class SetupWindow : Window
                 T("Thanks for trying it.", "Grazie per averlo provato."),
                 T("Close", "Chiudi")),
             (SetupStage.RestartNeeded, _) => (
-                T("Just one restart left", "Manca solo un riavvio"),
+                T("Restart to finish", "Manca solo un riavvio"),
                 T("The virtual microphone will appear after you restart the PC.",
                   "Il microfono virtuale comparirà dopo aver riavviato il PC."),
                 T("Restart now", "Riavvia ora")),
             (SetupStage.Declined, _) => (
                 T("MicMate needs your permission", "Serve il tuo permesso"),
-                T("Try again and answer Yes when Windows asks.", "Riprova e rispondi Sì alla richiesta di Windows."),
+                T("Try again and choose Yes when Windows asks.", "Riprova e rispondi Sì alla richiesta di Windows."),
                 T("Try again", "Riprova")),
             _ => (
                 T("Something went wrong", "Qualcosa è andato storto"),

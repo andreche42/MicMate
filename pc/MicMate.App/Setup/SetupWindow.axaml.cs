@@ -25,6 +25,7 @@ public partial class SetupWindow : Window
     public SetupWindow(Settings settings, bool uninstall, bool update = false)
     {
         InitializeComponent();
+        this.FitOnOpen();
         _settings = settings;
         _uninstall = uninstall;
         _update = update;

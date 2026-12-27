@@ -58,10 +58,6 @@ jobs:
           profile: pixel_7
           disable-animations: false
           script: MICMATE_ADB=$ANDROID_HOME/platform-tools/adb MICMATE_APK=$PWD/MicMate.apk dotnet test pc/MicMate.Tests --no-build --filter RealPhoneTests --logger "console;verbosity=normal" || (adb logcat -d -s MicMate AndroidRuntime ActivityManager | tail -80; exit 1)
-      - name: TEMP shots in log
-        if: always()
-        run: |
-          cd shots 2>/dev/null && for f in *.png; do convert "$f" -resize 540x "$f.jpg" 2>/dev/null || cp "$f" "$f.jpg"; echo "SHOT $f"; base64 -w 3000 "$f.jpg" | sed 's/^/B64 /'; done
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: shots-android, path: shots, if-no-files-found: ignore }
@@ -140,11 +136,6 @@ jobs:
           if (Test-Path "$env:ProgramFiles\MicMate") { throw 'The folder is still there' }
           if (Test-Path "$env:PUBLIC\Desktop\MicMate.lnk") { throw 'The shortcut is still there' }
 
-      - name: TEMP shots in log
-        if: always()
-        shell: bash
-        run: |
-          cd shots && for f in windows-*.png; do echo "SHOT $f"; base64 -w 3000 "$f" | sed 's/^/B64 /'; done
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: shots-windows, path: shots, if-no-files-found: ignore }

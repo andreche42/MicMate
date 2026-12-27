@@ -25,11 +25,19 @@ Plug in the USB cable and talk. It works in Discord, in games, and in any other 
 
 <br>
 
-<img src="docs/images/setup.png" width="270" alt="The MicMate installer on Windows">
-&nbsp;
-<img src="docs/images/windows-connect.png" width="270" alt="MicMate for Windows showing how to connect the phone">
-&nbsp;
-<img src="docs/images/windows-live-dark.png" width="270" alt="MicMate for Windows with a phone connected, in dark theme">
+**On your PC**
+
+<img src="docs/images/setup.png" width="23%" alt="The MicMate installer">
+<img src="docs/images/windows-connect.png" width="23%" alt="How to connect the phone">
+<img src="docs/images/windows-live-dark.png" width="23%" alt="A phone connected, in dark theme">
+<img src="docs/images/windows-settings.png" width="23%" alt="Settings on the PC">
+
+**On your phone**
+
+<img src="docs/images/android-welcome.png" width="20%" alt="The welcome page">
+<img src="docs/images/android-live.png" width="20%" alt="The phone in use as a microphone">
+<img src="docs/images/android-settings.png" width="20%" alt="Settings on the phone">
+<img src="docs/images/android-dark.png" width="20%" alt="Waiting for the PC, in dark theme">
 
 </div>
 

@@ -25,11 +25,19 @@ Collega il cavo USB e parla. Funziona in Discord, nei giochi, ovunque.
 
 <br>
 
-<img src="docs/images/setup.png" width="270" alt="L'installer di MicMate su Windows">
-&nbsp;
-<img src="docs/images/windows-connect.png" width="270" alt="MicMate per Windows mostra come collegare il telefono">
-&nbsp;
-<img src="docs/images/windows-live-dark.png" width="270" alt="MicMate per Windows con un telefono collegato, tema scuro">
+**Sul PC**
+
+<img src="docs/images/setup.png" width="23%" alt="L'installer di MicMate">
+<img src="docs/images/windows-connect.png" width="23%" alt="Come collegare il telefono">
+<img src="docs/images/windows-live-dark.png" width="23%" alt="Un telefono collegato, tema scuro">
+<img src="docs/images/windows-settings.png" width="23%" alt="Le impostazioni sul PC">
+
+**Sul telefono**
+
+<img src="docs/images/android-welcome.png" width="20%" alt="La pagina di benvenuto">
+<img src="docs/images/android-live.png" width="20%" alt="Il telefono in uso come microfono">
+<img src="docs/images/android-settings.png" width="20%" alt="Le impostazioni sul telefono">
+<img src="docs/images/android-dark.png" width="20%" alt="In attesa del PC, tema scuro">
 
 </div>
 

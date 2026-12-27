@@ -12,7 +12,7 @@ namespace MicMate.App;
 public class App : Application
 {
     // Bump together with versionCode in android/app/build.gradle.kts.
-    public const int ApkVersion = 1;
+    public const int ApkVersion = 2;
 
     private static readonly (string Stock, string Role)[] DropDownColors =
     [

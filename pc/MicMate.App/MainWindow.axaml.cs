@@ -50,6 +50,7 @@ public partial class MainWindow : Window
     public MainWindow(PhoneSession session, Settings settings)
     {
         InitializeComponent();
+        this.FitOnOpen();
         _session = session;
         _settings = settings;
         Qr.Text = ApkLink;

@@ -13,8 +13,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Bump together with ApkVersion in pc/MicMate.App/App.axaml.cs, or the PC won't update the phone.
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
     }
 
     val keystore = System.getenv("MICMATE_KEYSTORE")

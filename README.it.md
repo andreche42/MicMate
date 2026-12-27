@@ -51,10 +51,10 @@ Collega il cavo USB e parla. Funziona in Discord, nei giochi, ovunque.
 - 🎙️ **Muto da entrambi i lati.** Clicca il microfono sul PC, o toccalo sul telefono.
 - 🎛️ **Tutto l'essenziale.** Scegli il microfono, alza il volume fino al 300%, riduci il rumore, elimina l'eco. Dal telefono o dal PC.
 - 🎧 **Ascoltati.** Fai risentire la tua voce sul PC per controllare come arriva.
-- 🔄 **Aggiornamenti automatici.** L'app sul PC scarica le nuove versioni da GitHub e aggiorna il telefono dal cavo.
+- 🔄 **Aggiornamenti automatici.** Le due app scaricano le nuove versioni da GitHub e ti avvisano quando sono pronte. Puoi disattivarli.
 - 🎨 **Material You.** L'app sul telefono prende i colori dal tuo sfondo, e quella sul PC si abbina al telefono.
 - 🌍 **Italiano e inglese**, da cambiare quando vuoi in entrambe le app.
-- 🔒 **Privato.** L'app Android non ha il permesso di usare internet: la tua voce può uscire solo dal cavo.
+- 🔒 **Privato.** La tua voce passa solo dal cavo. Le app usano internet per una cosa sola: cercare aggiornamenti su GitHub.
 
 ## 🚀 Installazione
 

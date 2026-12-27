@@ -30,8 +30,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -96,6 +100,14 @@ fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (!batteryExempt) FilledTonalButton(onFixBattery) { Text(stringResource(R.string.battery_action)) }
+            }
+            Card(width) {
+                val context = LocalContext.current
+                var automatic by remember { mutableStateOf(Updater.isAutomatic(context)) }
+                SwitchRow(R.string.updates_title, R.string.updates_detail, automatic, available = true) { on ->
+                    Updater.setAutomatic(context, on)
+                    automatic = on
+                }
             }
             Card(width) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

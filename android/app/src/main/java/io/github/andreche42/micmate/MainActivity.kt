@@ -87,6 +87,7 @@ class MainActivity : ComponentActivity() {
                         onStart = ::start,
                         onStop = { MicService.stop(this) },
                         onSettings = { settings = true },
+                        onUpdate = { Updater.install(this) },
                     )
                 }
             }
@@ -101,6 +102,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refresh()
+        Updater.check(this)
     }
 
     private fun refresh() {

@@ -72,7 +72,11 @@ public partial class MainWindow : Window
         {
             if (_session.Stage == Stage.Connected) await _session.SendAsync(Command.Mute, _session.Muted ? 0 : 1);
         };
-        RetryButton.Click += (_, _) => _session.Retry();
+        RetryButton.Click += async (_, _) =>
+        {
+            if (_session.Stage == Stage.PcOutdated) await Launcher.LaunchUriAsync(new Uri(ReleasePage));
+            else _session.Retry();
+        };
         DriverButton.Click += async (_, _) => await InstallDriverAsync();
         Volume.ValueChanged += async (_, _) => await ChangeVolumeAsync();
         _session.PhoneSettingsChanged += () => Dispatcher.UIThread.Post(ShowVolume);
@@ -169,6 +173,10 @@ public partial class MainWindow : Window
             Stage.WaitingForApp => (
                 T("Open MicMate on your phone", "Apri MicMate sul telefono"),
                 T("Unlock the phone and allow the microphone.", "Sblocca il telefono e consenti l'uso del microfono.")),
+            Stage.PcOutdated => (
+                T("Update MicMate on this PC", "Aggiorna MicMate su questo PC"),
+                T("The app on your phone is newer. Download the latest version for Windows from GitHub.",
+                  "L'app sul telefono è più recente. Scarica l'ultima versione per Windows da GitHub.")),
             Stage.AdbFailed => (
                 T("The USB connection failed", "Collegamento USB non riuscito"),
                 T("Unplug the cable and plug it back in. If that doesn't help, restart MicMate.",
@@ -184,10 +192,13 @@ public partial class MainWindow : Window
         UpdateText.Text = T("It only takes a moment, and your phone gets updated too.", "Ci vuole un attimo e si aggiorna anche il telefono.");
         UpdateButton.Content = T("Update now", "Aggiorna ora");
 
-        RetryButton.IsVisible = stage is Stage.InstallBlocked or Stage.InstallFailed or Stage.WaitingForApp;
-        RetryButton.Content = stage == Stage.WaitingForApp
-            ? T("Open the app on the phone", "Apri l'app sul telefono")
-            : T("Try again", "Riprova");
+        RetryButton.IsVisible = stage is Stage.InstallBlocked or Stage.InstallFailed or Stage.WaitingForApp or Stage.PcOutdated;
+        RetryButton.Content = stage switch
+        {
+            Stage.WaitingForApp => T("Open the app on the phone", "Apri l'app sul telefono"),
+            Stage.PcOutdated => T("Open GitHub", "Apri GitHub"),
+            _ => T("Try again", "Riprova"),
+        };
         // Installing by hand is offered wherever the automatic way has not worked yet.
         var needsApp = stage is Stage.NoPhone or Stage.InstallBlocked or Stage.InstallFailed;
         ManualButton.IsVisible = needsApp;

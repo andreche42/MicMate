@@ -115,6 +115,39 @@ public class PhoneSessionTests
     }
 
     [Fact]
+    public async Task ReopensAnAppThatUpdatedItselfAndNeverDowngradesIt()
+    {
+        using var phone = new FakePhone { Version = 1 };
+        using var stop = new CancellationTokenSource();
+        var session = Session(phone);
+        var run = session.RunAsync(stop.Token);
+        await Until(() => session.Stage == Stage.Connected);
+
+        phone.AppOpen = false;
+        phone.Version = 2;
+        phone.Client!.Close();
+        await Until(() => phone.Launches == 2);
+        phone.AppOpen = true;
+        await Until(() => session.Stage == Stage.Connected);
+        Assert.Equal(0, phone.Installs);
+        await stop.CancelAsync();
+        await run;
+    }
+
+    [Fact]
+    public async Task SaysWhenThePcIsTheOneToUpdate()
+    {
+        using var phone = new FakePhone { Version = 9, ProtocolVersion = (byte)'2' };
+        using var stop = new CancellationTokenSource();
+        var session = Session(phone);
+        var run = session.RunAsync(stop.Token);
+        await Until(() => session.Stage == Stage.PcOutdated);
+        Assert.Equal(0, phone.Installs);
+        await stop.CancelAsync();
+        await run;
+    }
+
+    [Fact]
     public async Task ARefusedInstallIsNotRepeatedUntilRetry()
     {
         using var phone = new FakePhone { InstallResult = InstallResult.BlockedByPhone };

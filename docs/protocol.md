@@ -13,6 +13,10 @@ samples are not.
 | 4 | the phone's wallpaper color (ARGB), or 0 if it has none |
 | 2 + n | the phone's name in UTF-8, after its length |
 
+The last digit is the protocol version. It only goes up when an older app could not cope: unknown packets,
+commands and JSON fields are ignored instead. The PC updates a phone that is too old, and asks to be
+updated itself when the phone is newer.
+
 **Then, from the phone, packets** made of a type (1 byte), a length (2 bytes) and the content
 
 | Type | Content |

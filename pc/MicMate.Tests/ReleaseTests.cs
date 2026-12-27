@@ -136,6 +136,38 @@ public class RealPhoneTests
         await Screenshot("android-dark");
     }
 
+    /// <summary>
+    /// An old build, signed like the real ones, finds the latest release on GitHub and replaces itself.
+    /// Runs only when MICMATE_OLD_APK points to that build.
+    /// </summary>
+    [Fact]
+    public async Task ThePhoneUpdatesItselfFromGitHub()
+    {
+        if (AdbPath is null || Environment.GetEnvironmentVariable("MICMATE_OLD_APK") is not { } old) return;
+        await Run("uninstall", Adb.Package);
+        Assert.Contains("Success", await Run("install", old));
+        await Shell($"pm grant {Adb.Package} android.permission.RECORD_AUDIO");
+        await Shell($"pm grant {Adb.Package} android.permission.POST_NOTIFICATIONS");
+        await Shell($"dumpsys deviceidle whitelist +{Adb.Package}");
+        await Shell($"appops set {Adb.Package} REQUEST_INSTALL_PACKAGES allow");
+        await Shell($"am start -n {Adb.Package}/.MainActivity");
+        for (var page = 0; page < 3; page++) await Tap("Next");
+        await Tap("Get started");
+        await Tap("Update now", "android-update");
+
+        for (var i = 0; i < 40; i++)
+        {
+            await Task.Delay(1500);
+            var package = await Shell($"dumpsys package {Adb.Package}");
+            if (Regex.Match(package, @"versionName=(\S+)").Groups[1].Value is not ("0.0.1" or "")) return;
+            // Android asks to confirm when the app was not installed by itself.
+            var screen = await Shell("uiautomator dump /data/local/tmp/ui.xml >/dev/null && cat /data/local/tmp/ui.xml");
+            if (screen.Contains("text=\"Update\"")) await Tap("Update", "android-update-confirm");
+        }
+        await Screenshot("android-stuck");
+        Assert.Fail("The app is still the old version.");
+    }
+
     private static async Task Until(Func<bool> condition, int seconds)
     {
         for (var i = 0; i < seconds * 20 && !condition(); i++) await Task.Delay(50);

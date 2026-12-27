@@ -4,6 +4,9 @@ using System.Text.Json;
 
 namespace MicMate.Core;
 
+/// <summary>The app on the phone has moved on to a protocol that this version does not know.</summary>
+public sealed class NewerPhoneException() : IOException("The app on the phone is newer than this one.");
+
 /// <summary>What the phone says about itself when a connection opens.</summary>
 /// <param name="SeedColor">ARGB wallpaper color of the phone, or 0 when the phone has none.</param>
 public sealed record Hello(int SampleRate, uint SeedColor, string DeviceName);
@@ -61,6 +64,7 @@ public static class Protocol
     {
         var head = new byte[8 + 4 + 4 + 2];
         await stream.ReadExactlyAsync(head, ct);
+        if (head.AsSpan(0, 7).SequenceEqual(Magic[..7]) && head[7] > Magic[7]) throw new NewerPhoneException();
         if (!head.AsSpan(0, 8).SequenceEqual(Magic))
             throw new InvalidDataException("The phone did not answer with the MicMate protocol.");
 

@@ -14,6 +14,7 @@ public enum Stage
     InstallFailed,
     WaitingForApp,
     Connected,
+    PcOutdated,
     AdbFailed,
 }
 
@@ -40,6 +41,7 @@ public sealed class PhoneSession(
     private Stream? _stream;
     private string? _preparedSerial;
     private int? _port;
+    private int? _launchedVersion;
     private volatile bool _relaunch;
     private volatile bool _reopenOutputs;
     private List<Output> _outputs = [];
@@ -134,6 +136,13 @@ public sealed class PhoneSession(
             _preparedSerial = phone.Serial;
             _port = null;
         }
+        else if (Stage == Stage.WaitingForApp &&
+                 await adb.InstalledVersionAsync(phone.Serial, ct) is { } version && version != _launchedVersion)
+        {
+            // The app has just updated itself, which closed it. Android won't let it reopen alone.
+            _launchedVersion = version;
+            await adb.LaunchAsync(phone.Serial, ct);
+        }
 
         _port ??= await adb.ForwardAsync(phone.Serial, ct);
         await StreamAsync(_port.Value, ct);
@@ -141,7 +150,9 @@ public sealed class PhoneSession(
 
     private async Task<bool> PrepareAsync(string serial, CancellationToken ct)
     {
-        if (await adb.InstalledVersionAsync(serial, ct) is not { } version || version < apkVersion)
+        // A phone that is already newer is left alone: it can update itself, and older never replaces newer.
+        _launchedVersion = await adb.InstalledVersionAsync(serial, ct);
+        if (_launchedVersion is not { } version || version < apkVersion)
         {
             SetStage(Stage.Installing);
             var (result, _) = await adb.InstallAsync(serial, apkPath, ct);
@@ -150,6 +161,7 @@ public sealed class PhoneSession(
                 SetStage(result == InstallResult.BlockedByPhone ? Stage.InstallBlocked : Stage.InstallFailed);
                 return false;
             }
+            _launchedVersion = apkVersion;
         }
         await adb.LaunchAsync(serial, ct);
         return true;
@@ -202,6 +214,10 @@ public sealed class PhoneSession(
                     openedAt = now;
                 }
             }
+        }
+        catch (NewerPhoneException)
+        {
+            SetStage(Stage.PcOutdated);
         }
         catch (Exception e) when (!ct.IsCancellationRequested &&
                                   e is (IOException or SocketException or InvalidDataException or JsonException

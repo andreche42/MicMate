@@ -16,6 +16,7 @@ public sealed class FakePhone : IAdb, IDisposable
     public InstallResult InstallResult = InstallResult.Ok;
     public int Installs, Launches;
     public bool AppOpen = true;
+    public byte ProtocolVersion = (byte)'1';
     public TcpClient? Client;
     public PhoneSettings Settings = new(
         [new(0, "auto", ""), new(7, "bottom", ""), new(8, "back", ""), new(21, "usb", "Blue Yeti")], 0, 100, false, false, null);
@@ -43,6 +44,7 @@ public sealed class FakePhone : IAdb, IDisposable
             var name = Encoding.UTF8.GetBytes("Ale's Pixel");
             var hello = new byte[18 + name.Length];
             Protocol.Magic.CopyTo(hello);
+            hello[7] = ProtocolVersion;
             BinaryPrimitives.WriteInt32BigEndian(hello.AsSpan(8), 48000);
             BinaryPrimitives.WriteUInt32BigEndian(hello.AsSpan(12), 0xFF336699);
             BinaryPrimitives.WriteUInt16BigEndian(hello.AsSpan(16), (ushort)name.Length);

@@ -48,6 +48,12 @@
     <string name="auto_volume_title">Volume automatico</string>
     <string name="auto_volume_detail">Mantiene la voce a un livello costante.</string>
     <string name="not_offered">Questo telefono non lo offre.</string>
+    <string name="updates_title">Aggiornamenti automatici</string>
+    <string name="updates_detail">Scarica le nuove versioni da GitHub e ti avvisa quando sono pronte.</string>
+    <string name="update_title">MicMate %1$s è pronto</string>
+    <string name="update_detail">MicMate si chiude mentre si aggiorna. Se non torna da solo, riaprilo.</string>
+    <string name="update_failed">Aggiornamento non riuscito. Riprova.</string>
+    <string name="update_now">Aggiorna ora</string>
     <string name="language">Lingua</string>
 
     <string name="next">Avanti</string>

@@ -41,6 +41,8 @@ jobs:
         run: |
           ./gradlew assembleRelease lintRelease
           cp app/build/outputs/apk/release/app-release.apk ../MicMate.apk
+          ./gradlew assembleRelease -PoldVersion=0.0.1
+          cp app/build/outputs/apk/release/app-release.apk ../old.apk
       - uses: actions/upload-artifact@v7
         with: { name: MicMate-apk, path: MicMate.apk }
 
@@ -49,6 +51,13 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           mkdir -p shots && dotnet build pc/MicMate.Tests
+      - name: See if the update can be tried
+        if: steps.key.outputs.signed == 'true'
+        run: |
+          # GitHub limits anonymous requests, and other builds share this machine's address.
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://api.github.com/repos/andreche42/MicMate/releases/latest)
+          if [ "$code" = 200 ]; then echo "MICMATE_OLD_APK=$PWD/old.apk" >> "$GITHUB_ENV"
+          else echo "::warning::Self-update not tried: GitHub answered $code"; fi
       - name: Phone and PC together, screen off included
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -58,7 +67,7 @@ jobs:
           profile: pixel_7
           ram-size: 4096M
           disable-animations: false
-          script: MICMATE_ADB=$ANDROID_HOME/platform-tools/adb MICMATE_APK=$PWD/MicMate.apk dotnet test pc/MicMate.Tests --no-build --filter RealPhoneTests --logger "console;verbosity=normal" || (adb logcat -d -s MicMate AndroidRuntime ActivityManager | tail -80; exit 1)
+          script: MICMATE_ADB=$ANDROID_HOME/platform-tools/adb MICMATE_APK=$PWD/MicMate.apk dotnet test pc/MicMate.Tests --no-build --filter RealPhoneTests --logger "console;verbosity=normal" || (adb logcat -d -s MicMate MicMateUpdate AndroidRuntime ActivityManager | tail -80; exit 1)
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: shots-android, path: shots, if-no-files-found: ignore }

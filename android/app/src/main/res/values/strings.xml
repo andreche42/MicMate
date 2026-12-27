@@ -50,6 +50,12 @@
     <string name="auto_volume_title">Automatic volume</string>
     <string name="auto_volume_detail">Keeps your voice at a steady level.</string>
     <string name="not_offered">Not available on this phone.</string>
+    <string name="updates_title">Automatic updates</string>
+    <string name="updates_detail">Downloads new versions from GitHub and tells you when they\'re ready.</string>
+    <string name="update_title">MicMate %1$s is ready</string>
+    <string name="update_detail">MicMate closes while it updates. If it doesn\'t come back, open it again.</string>
+    <string name="update_failed">The update couldn\'t be installed. Try again.</string>
+    <string name="update_now">Update now</string>
     <string name="language">Language</string>
 
     <string name="next">Next</string>

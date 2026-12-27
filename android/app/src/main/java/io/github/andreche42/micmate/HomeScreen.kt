@@ -28,9 +28,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun HomeScreen(setup: PhoneSetup, onStart: () -> Unit, onStop: () -> Unit, onSettings: () -> Unit) {
+fun HomeScreen(
+    setup: PhoneSetup,
+    onStart: () -> Unit,
+    onStop: () -> Unit,
+    onSettings: () -> Unit,
+    onUpdate: () -> Unit,
+) {
     val link by MicState.link.collectAsStateWithLifecycle()
     val muted by MicState.muted.collectAsStateWithLifecycle()
+    val update by Updater.ready.collectAsStateWithLifecycle()
     val (title, detail) = when {
         !setup.micAllowed -> R.string.permission_title to R.string.permission_detail
         link == Link.Off -> R.string.off_title to R.string.off_detail
@@ -68,6 +75,17 @@ fun HomeScreen(setup: PhoneSetup, onStart: () -> Unit, onStop: () -> Unit, onSet
                 !setup.micAllowed -> Button(onStart) { Text(stringResource(R.string.allow)) }
                 link == Link.Off -> Button(onStart) { Text(stringResource(R.string.start)) }
                 else -> FilledTonalButton(onStop) { Text(stringResource(R.string.stop)) }
+            }
+            update?.let {
+                Spacer(Modifier.height(24.dp))
+                Card(Modifier.widthIn(max = 520.dp), MaterialTheme.colorScheme.tertiaryContainer) {
+                    Text(stringResource(R.string.update_title, it.version), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(if (it.failed) R.string.update_failed else R.string.update_detail),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Button(onUpdate) { Text(stringResource(R.string.update_now)) }
+                }
             }
             if (link == Link.Waiting && !setup.usbDebugging) {
                 Spacer(Modifier.height(24.dp))

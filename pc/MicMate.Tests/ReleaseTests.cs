@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using MicMate.Core;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace MicMate.Tests;
 
@@ -24,7 +25,7 @@ public class ReleaseTests
 /// The real PC side against the real app on a connected Android, normally CI's emulator.
 /// Runs only when MICMATE_ADB and MICMATE_APK say where to find adb and the APK.
 /// </summary>
-public class RealPhoneTests
+public class RealPhoneTests(ITestOutputHelper output)
 {
     private static readonly string? AdbPath = Environment.GetEnvironmentVariable("MICMATE_ADB");
     private static readonly string? Apk = Environment.GetEnvironmentVariable("MICMATE_APK");
@@ -101,7 +102,7 @@ public class RealPhoneTests
         await Task.Delay(3000);
         Assert.Contains("mWakefulness=Asleep", await Shell("dumpsys power"));
         stages.Clear();
-        var output = new float[480];
+        var block = new float[480];
         var clock = Stopwatch.StartNew();
         var played = 0;
         var gaps = 0;
@@ -110,7 +111,7 @@ public class RealPhoneTests
             while (played < clock.Elapsed.TotalSeconds * 100)
             {
                 if (played > 200 && sink.Buffer is { BufferedSamples: < 480 }) gaps++;
-                sink.Buffer?.Read(output);
+                sink.Buffer?.Read(block);
                 played++;
             }
             await Task.Delay(5);
@@ -153,6 +154,24 @@ public class RealPhoneTests
         await Shell($"am start -n {Adb.Package}/.MainActivity");
         for (var page = 0; page < 3; page++) await Tap("Next");
         await Tap("Get started");
+
+        // The app looks for updates whenever it is opened, so after a failed look it is opened again.
+        for (int i = 0, failures = 0; i < 30 && !(await Screen()).Contains("text=\"Update now\""); i++)
+        {
+            await Task.Delay(1500);
+            var log = await Shell("logcat -d -s MicMateUpdate");
+            if (Regex.IsMatch(log, "GitHub answered (403|429)"))
+            {
+                output.WriteLine("Self-update not tried: GitHub limits the requests from this address.");
+                return;
+            }
+            if (Regex.Count(log, "No update check now") <= failures) continue;
+            output.WriteLine(log);
+            failures++;
+            await Shell("input keyevent KEYCODE_HOME");
+            await Task.Delay(2000);
+            await Shell($"am start -n {Adb.Package}/.MainActivity");
+        }
         await Tap("Update now", "android-update");
 
         for (var i = 0; i < 40; i++)
@@ -161,7 +180,7 @@ public class RealPhoneTests
             var package = await Shell($"dumpsys package {Adb.Package}");
             if (Regex.Match(package, @"versionName=(\S+)").Groups[1].Value is not ("0.0.1" or "")) return;
             // Android asks to confirm when the app was not installed by itself.
-            var screen = await Shell("uiautomator dump /data/local/tmp/ui.xml >/dev/null && cat /data/local/tmp/ui.xml");
+            var screen = await Screen();
             if (screen.Contains("text=\"Update\"")) await Tap("Update", "android-update-confirm");
         }
         await Screenshot("android-stuck");
@@ -181,7 +200,7 @@ public class RealPhoneTests
         for (var attempt = 0; attempt < 20; attempt++)
         {
             await Task.Delay(700);
-            screen = await Shell("uiautomator dump /data/local/tmp/ui.xml >/dev/null && cat /data/local/tmp/ui.xml");
+            screen = await Screen();
             var match = Regex.Match(screen,
                 $"""(?:text|content-desc)="{Regex.Escape(label)}"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]" """.TrimEnd());
             if (!match.Success) continue;
@@ -194,6 +213,9 @@ public class RealPhoneTests
         var texts = Regex.Matches(screen, "(?:text|content-desc)=\"([^\"]+)\"").Select(m => m.Groups[1].Value);
         Assert.Fail($"\"{label}\" is not on the screen, which shows: {string.Join(" | ", texts)}");
     }
+
+    private static Task<string> Screen() =>
+        Shell("uiautomator dump /data/local/tmp/ui.xml >/dev/null && cat /data/local/tmp/ui.xml");
 
     private static Task<string> Shell(string command) => Run("shell", command);
 

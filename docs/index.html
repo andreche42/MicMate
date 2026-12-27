@@ -20,8 +20,10 @@
 <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
 <link rel="apple-touch-icon" href="images/icon-touch.png">
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Outfit;src:url(fonts/outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
   --bg:#f4f1ff;--panel:#fff;--ink:#1c1930;--dim:#625d7d;--line:#ddd3f5;--soft:#e9ddff;
@@ -40,6 +42,7 @@ html{overflow-x:clip;scroll-behavior:smooth}
 body{margin:0;overflow-x:clip;color:var(--ink);font-family:Inter,system-ui,sans-serif;
   background:radial-gradient(700px 420px at 85% -5%,var(--glow-a),transparent 65%),radial-gradient(600px 380px at -10% 35%,var(--glow-b),transparent 65%),var(--bg)}
 img{max-width:100%;height:auto}
+h1,h2,h3,.brand{font-family:Outfit,Inter,system-ui,sans-serif}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .wrap{max-width:1120px;margin:auto;padding:0 22px 70px}
 
@@ -54,8 +57,8 @@ nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0
 .hero>*{min-width:0}
 .eyebrow{display:inline-flex;gap:8px;align-items:center;background:var(--soft);color:var(--accent);font-weight:900;padding:8px 13px;border-radius:999px}
 .eyebrow i{width:9px;height:9px;border-radius:50%;background:#22c55e}
-h1{font-size:clamp(2.8rem,7vw,5.6rem);line-height:.98;letter-spacing:-.045em;margin:22px 0}
-h1 em{font-style:normal;color:transparent;background:linear-gradient(90deg,var(--accent),var(--blue),#9b7ede,var(--accent));background-size:220% auto;-webkit-background-clip:text;background-clip:text;padding-bottom:.12em;animation:gradientMove 5s ease infinite}
+h1{font-size:clamp(2.8rem,7vw,5.6rem);line-height:.98;letter-spacing:-.03em;margin:22px 0}
+h1 em{font-style:normal;color:transparent;background:linear-gradient(90deg,var(--accent),var(--blue),#9b7ede,var(--accent));background-size:220% auto;-webkit-background-clip:text;background-clip:text;padding:0 .05em .12em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:gradientMove 5s ease infinite}
 .lead{font-size:1.22rem;line-height:1.65;color:var(--dim);max-width:560px}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .btn{position:relative;overflow:hidden;text-decoration:none;font-weight:900;border-radius:16px;padding:16px 23px;transition:transform .18s ease,box-shadow .18s ease}
@@ -88,10 +91,10 @@ h1 em{font-style:normal;color:transparent;background:linear-gradient(90deg,var(-
 
 section{margin-top:84px}
 .head{max-width:680px;margin-bottom:30px}
-h2{font-size:clamp(2.1rem,5vw,3.3rem);letter-spacing:-.035em;line-height:1.05;margin:0 0 12px}
+h2{font-size:clamp(2.1rem,5vw,3.3rem);letter-spacing:-.02em;line-height:1.05;margin:0 0 12px}
 .head p{color:var(--dim);font-size:1.08rem;line-height:1.6;margin:0}
 .card,.step,.shot{background:var(--panel);border:1px solid var(--line);border-radius:24px;transition:transform .25s ease,box-shadow .3s ease}
-.card h3,.step h3{font-size:1.15rem}
+.card h3,.step h3{font-size:1.22rem}
 .card p,.step p{margin:0;color:var(--dim);line-height:1.58}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
@@ -193,7 +196,7 @@ footer a,.help a{color:var(--accent)}
 <header class="hero">
   <div>
     <span class="eyebrow"><i></i><span data-en="USB microphone for Windows" data-it="Microfono USB per Windows">USB microphone for Windows</span></span>
-    <h1 data-en="Your phone is your <em>PC microphone.</em>" data-it="Il telefono è il <em>microfono del PC.</em>">Your phone is your <em>PC microphone.</em></h1>
+    <h1 data-en="Your phone is your <em>PC microphone.</em>" data-it="Il telefono è il <em>microfono del&nbsp;PC.</em>">Your phone is your <em>PC microphone.</em></h1>
     <p class="lead" data-en="Plug in the USB cable and talk. MicMate works in Discord, in games, and in any other Windows app." data-it="Collega il cavo USB e parla. MicMate funziona su Discord, nei giochi e in qualsiasi altra app Windows.">Plug in the USB cable and talk. MicMate works in Discord, in games, and in any other Windows app.</p>
     <div class="cta">
       <a class="btn primary" href="https://github.com/andreche42/MicMate/releases/latest/download/MicMateSetup.exe" data-en="Download for Windows" data-it="Scarica per Windows">Download for Windows</a>

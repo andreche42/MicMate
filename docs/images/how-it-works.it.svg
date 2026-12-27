@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 230" role="img" aria-label="Telefono, cavo USB, MicMate per Windows, microfono virtuale, Discord e giochi" font-family="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="1000" height="230" rx="28" fill="#F5EEFF"/>
+  <circle cx="95.0" cy="82" r="42" fill="#65558F"/>
+  <path fill="#FFF" transform="translate(71.0 58) scale(2)" d="M17,1.01L7,1c-1.1,0 -2,0.9 -2,2v18c0,1.1 0.9,2 2,2h10c1.1,0 2,-0.9 2,-2V3c0,-1.1 -0.9,-1.99 -2,-1.99zM17,19H7V5h10v14z"/>
+  <text x="95.0" y="160" text-anchor="middle" font-size="19" font-weight="600" fill="#1D1B20">Il telefono</text>
+  <text x="95.0" y="186" text-anchor="middle" font-size="15" fill="#49454F">raccoglie la tua voce</text>
+  <path d="M151.0,82H306.0M296.0,72l10,10l-10,10" fill="none" stroke="#9A82DB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="230.0" y="64" text-anchor="middle" font-size="14" font-weight="600" fill="#65558F">Cavo USB</text>
+  <circle cx="365.0" cy="82" r="42" fill="#65558F"/>
+  <path fill="#FFF" transform="translate(341.0 58) scale(2)" d="M20,18c1.1,0 1.99,-0.9 1.99,-2L22,6c0,-1.1 -0.9,-2 -2,-2H4c-1.1,0 -2,0.9 -2,2v10c0,1.1 0.9,2 2,2H0v2h24v-2h-4zM4,6h16v10H4V6z"/>
+  <text x="365.0" y="160" text-anchor="middle" font-size="19" font-weight="600" fill="#1D1B20">MicMate</text>
+  <text x="365.0" y="186" text-anchor="middle" font-size="15" fill="#49454F">sul PC Windows</text>
+  <path d="M421.0,82H576.0M566.0,72l10,10l-10,10" fill="none" stroke="#9A82DB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="635.0" cy="82" r="42" fill="#65558F"/>
+  <path fill="#FFF" transform="translate(611.0 58) scale(2)" d="M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17,11c0,2.76 -2.24,5 -5,5s-5,-2.24 -5,-5H5c0,3.53 2.61,6.43 6,6.92V21h2v-3.08c3.39,-0.49 6,-3.39 6,-6.92h-2z"/>
+  <text x="635.0" y="160" text-anchor="middle" font-size="19" font-weight="600" fill="#1D1B20">CABLE Output</text>
+  <text x="635.0" y="186" text-anchor="middle" font-size="15" fill="#49454F">il microfono virtuale</text>
+  <path d="M691.0,82H846.0M836.0,72l10,10l-10,10" fill="none" stroke="#9A82DB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="905.0" cy="82" r="42" fill="#65558F"/>
+  <path fill="#FFF" transform="translate(881.0 58) scale(2)" d="M4,8h4V4H4v4zM10,20h4v-4h-4v4zM4,20h4v-4H4v4zM4,14h4v-4H4v4zM10,14h4v-4h-4v4zM16,4v4h4V4h-4zM10,8h4V4h-4v4zM16,14h4v-4h-4v4zM16,20h4v-4h-4v4z"/>
+  <text x="905.0" y="160" text-anchor="middle" font-size="19" font-weight="600" fill="#1D1B20">Discord, giochi</text>
+  <text x="905.0" y="186" text-anchor="middle" font-size="15" fill="#49454F">e tutte le altre app</text>
+</svg>

@@ -7,10 +7,13 @@
 **Il tuo telefono Android, come microfono del PC Windows.**<br>
 Collega il cavo USB e parla. Funziona in Discord, nei giochi, ovunque.
 
-[![Build](https://img.shields.io/github/actions/workflow/status/andreche42/MicMate/build.yml?branch=main&style=for-the-badge&label=build&color=65558F)](https://github.com/andreche42/MicMate/actions/workflows/build.yml)
-[![Licenza](https://img.shields.io/badge/licenza-AGPL--3.0-65558F?style=for-the-badge)](LICENSE)
-[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-65558F?style=for-the-badge)](#-installazione)
-[![Android](https://img.shields.io/badge/Android-8%2B-65558F?style=for-the-badge&logo=android&logoColor=white)](#-installazione)
+[![Build](https://github.com/andreche42/MicMate/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/andreche42/MicMate/actions/workflows/build.yml)
+[![Licenza AGPL v3](docs/images/badges/licenza.svg)](LICENSE)
+[![Windows 11](docs/images/badges/windows-11.svg)](#-installazione)
+[![Windows 10](docs/images/badges/windows-10.svg)](#-installazione)
+[![Android 8+](docs/images/badges/android.svg)](#-installazione)
+[![C#](docs/images/badges/csharp.svg)](pc)
+[![Kotlin](docs/images/badges/kotlin.svg)](android)
 
 [English](README.md) · **Italiano**
 
@@ -72,13 +75,7 @@ Il Debug USB serve comunque, perché è quello che porta l'audio attraverso il c
 
 ## 🧠 Come funziona
 
-```mermaid
-flowchart LR
-    A["📱 Microfono del telefono"] -->|cavo USB| B["💻 MicMate per Windows"]
-    B --> C["🔊 CABLE Input"]
-    C --> D["🎙️ CABLE Output"]
-    D --> E["Discord, giochi, tutto"]
-```
+<img src="docs/images/how-it-works.it.svg" alt="Dal telefono, con il cavo USB, a MicMate sul PC, al microfono virtuale, a Discord e ai giochi">
 
 Il telefono manda audio a 48 kHz non compresso ogni 10 ms. Il PC ne tiene da parte circa 50 ms, così un singhiozzo non diventa un buco, e lo manda a un microfono virtuale.
 I dettagli sono in [docs/protocol.md](docs/protocol.md), in inglese.

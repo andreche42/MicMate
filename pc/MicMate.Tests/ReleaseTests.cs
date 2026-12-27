@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using MicMate.Core;
 using Xunit;
 
@@ -12,6 +13,7 @@ public class ReleaseTests
     {
         var gradle = File.ReadAllText(Path.Combine(RepoRoot(), "android", "app", "build.gradle.kts"));
         Assert.Contains($"versionCode = {App.App.ApkVersion}\n", gradle.ReplaceLineEndings("\n"));
+        Assert.Contains($"versionName = \"{typeof(App.App).Assembly.GetName().Version!.ToString(3)}\"", gradle);
     }
 
     private static string RepoRoot([CallerFilePath] string here = "") =>
@@ -30,6 +32,7 @@ public class RealPhoneTests
     private sealed class CountingSink : IAudioSink
     {
         public int SampleRate => 48000;
+        public bool HasFailed => false;
         public AudioBuffer? Buffer;
         public void Start(AudioBuffer buffer) => Buffer = buffer;
         public void Dispose() => Buffer = null;
@@ -43,7 +46,7 @@ public class RealPhoneTests
         var sink = new CountingSink();
         using var adb = new Adb(AdbPath);
         using var stop = new CancellationTokenSource();
-        var session = new PhoneSession(adb, Apk, App.App.ApkVersion, () => sink);
+        var session = new PhoneSession(adb, Apk, App.App.ApkVersion, () => [sink]);
         var stages = new List<Stage>();
         session.StageChanged += stages.Add;
         var run = session.RunAsync(stop.Token);
@@ -51,23 +54,47 @@ public class RealPhoneTests
         // First contact: it installs and opens the app, then waits for the owner's permission.
         await Until(() => session.Stage == Stage.WaitingForApp, 120);
         Assert.Contains(Stage.Installing, stages);
-        await Screenshot("android-permission");
-        await Shell($"pm grant {Adb.Package} android.permission.RECORD_AUDIO");
-        await Shell($"pm grant {Adb.Package} android.permission.POST_NOTIFICATIONS");
-        await Shell($"am force-stop {Adb.Package}");
-        session.Retry();
+
+        // The welcome pages, as the owner sees them.
+        await Tap("Next", "android-welcome");
+        await Tap("Allow", "android-permission");
+        await Tap("While using the app");
+        await Tap("Allow"); // notifications
+        await Tap("Next");
+        await Tap("Exempt MicMate", "android-battery");
+        await Tap("Allow");
+        await Tap("Next");
+        await Tap("Get started", "android-usb");
         await Until(() => session.Stage == Stage.Connected, 60);
         Assert.Equal(48000, session.Phone!.SampleRate);
         Assert.NotEqual(0u, session.Phone.SeedColor);
         await Task.Delay(2000);
         await Screenshot("android-connected");
 
-        await session.SetMutedAsync(true);
+        await session.SendAsync(Command.Mute, 1);
         await Until(() => session.Muted, 5);
         await Task.Delay(1000);
         await Screenshot("android-muted");
-        await session.SetMutedAsync(false);
+        await session.SendAsync(Command.Mute, 0);
         await Until(() => !session.Muted, 5);
+
+        // Settings changed from the PC take effect on the phone, which confirms them.
+        await Until(() => session.PhoneSettings is not null, 5);
+        Assert.Equal("auto", session.PhoneSettings!.Mics[0].Kind);
+        Assert.True(session.PhoneSettings.Mics.Count > 1, "no microphone listed");
+        var mic = session.PhoneSettings.Mics[1].Id;
+        await session.SendAsync(Command.UseMic, mic);
+        await Until(() => session.PhoneSettings.Mic == mic, 5);
+        if (session.PhoneSettings.ReduceNoise is not null)
+        {
+            await session.SendAsync(Command.ReduceNoise, 1);
+            await Until(() => session.PhoneSettings.ReduceNoise == true, 5);
+        }
+
+        await Tap("Settings");
+        await Task.Delay(1000);
+        await Screenshot("android-settings");
+        await Run("shell", "input", "keyevent", "KEYCODE_BACK");
 
         // Screen off and device idle: audio must keep coming, at the speed it is played.
         await Shell("input keyevent KEYCODE_SLEEP");
@@ -113,6 +140,25 @@ public class RealPhoneTests
     {
         for (var i = 0; i < seconds * 20 && !condition(); i++) await Task.Delay(50);
         Assert.True(condition());
+    }
+
+    /// <summary>Waits for something with this text or description, and taps the middle of it.</summary>
+    private static async Task Tap(string label, string? screenshot = null)
+    {
+        for (var attempt = 0; attempt < 20; attempt++)
+        {
+            await Task.Delay(700);
+            var screen = await Shell("uiautomator dump /data/local/tmp/ui.xml >/dev/null && cat /data/local/tmp/ui.xml");
+            var match = Regex.Match(screen,
+                $"""(?:text|content-desc)="{Regex.Escape(label)}"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]" """.TrimEnd());
+            if (!match.Success) continue;
+            if (screenshot is not null) await Screenshot(screenshot);
+            int At(int group) => int.Parse(match.Groups[group].Value);
+            await Shell($"input tap {(At(1) + At(3)) / 2} {(At(2) + At(4)) / 2}");
+            return;
+        }
+        await Screenshot("android-stuck");
+        Assert.Fail($"\"{label}\" is not on the screen.");
     }
 
     private static Task<string> Shell(string command) => Run("shell", command);

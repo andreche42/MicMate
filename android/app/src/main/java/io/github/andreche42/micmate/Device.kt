@@ -9,6 +9,6 @@ fun deviceName(context: Context): String =
     Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)?.takeIf { it.isNotBlank() }
         ?: Build.MODEL
 
-/** The wallpaper colour behind Material You, or 0 before Android 12. */
+/** The wallpaper color behind Material You, or 0 before Android 12. */
 fun wallpaperColor(context: Context): Int =
     if (Build.VERSION.SDK_INT >= 31) context.getColor(android.R.color.system_accent1_500) else 0

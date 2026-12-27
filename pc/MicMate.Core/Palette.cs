@@ -1,7 +1,7 @@
 namespace MicMate.Core;
 
 /// <summary>
-/// Material 3 colour roles built from one seed colour. Tones are CIE L*, as in Material's own
+/// Material 3 color roles built from one seed color. Tones are CIE L*, as in Material's own
 /// HCT, while hue and chroma come from CIE LCh, which is close enough and far simpler.
 /// </summary>
 public sealed class Palette

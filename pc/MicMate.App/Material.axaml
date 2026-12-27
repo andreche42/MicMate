@@ -135,6 +135,118 @@
     <Setter Property="Foreground" Value="{DynamicResource OnPrimary}" />
   </Style>
 
+  <Style Selector="Button.text">
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.text /template/ ContentPresenter, Button.text:pointerover /template/ ContentPresenter, Button.text:pressed /template/ ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Primary}" />
+  </Style>
+  <Style Selector="Button.text:pointerover /template/ ContentPresenter, Button.text:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighest}" />
+  </Style>
+  <Style Selector="Border.dot">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighest}" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Width" Duration="0:0:0.2" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.dot.current">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Background" Value="{DynamicResource Primary}" />
+  </Style>
+
+  <Style Selector="Button.icon">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="Padding" Value="10" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.icon:pointerover /template/ ContentPresenter, Button.icon:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighest}" />
+  </Style>
+  <Style Selector="Button.icon Path">
+    <Setter Property="Fill" Value="{DynamicResource OnSurfaceVariant}" />
+    <Setter Property="Stretch" Value="Uniform" />
+  </Style>
+
+  <Style Selector="ComboBox">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="Padding" Value="16,0,8,0" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- Material 3 switch: the handle grows and gets a tick when it is on. -->
+  <Style Selector="CheckBox.switch">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DockPanel Background="Transparent">
+          <Border Name="Rail" DockPanel.Dock="Right" Width="52" Height="32" CornerRadius="16" BorderThickness="2"
+                  VerticalAlignment="Center" Margin="16,0,0,0">
+            <Border Name="Handle" CornerRadius="12" VerticalAlignment="Center" HorizontalAlignment="Left">
+              <Border.Transitions>
+                <Transitions>
+                  <ThicknessTransition Property="Margin" Duration="0:0:0.18" Easing="CubicEaseOut" />
+                  <DoubleTransition Property="Width" Duration="0:0:0.18" />
+                  <DoubleTransition Property="Height" Duration="0:0:0.18" />
+                </Transitions>
+              </Border.Transitions>
+              <Path Name="Tick" Data="M9,16.17L4.83,12l-1.42,1.41L9,19L21,7l-1.41,-1.41z" Stretch="Uniform" Margin="5"
+                    Fill="{DynamicResource Primary}" />
+            </Border>
+          </Border>
+          <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+        </DockPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="CheckBox.switch /template/ Border#Rail">
+    <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighest}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource OnSurfaceVariant}" />
+  </Style>
+  <Style Selector="CheckBox.switch /template/ Border#Handle">
+    <Setter Property="Background" Value="{DynamicResource OnSurfaceVariant}" />
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Margin" Value="6,0,0,0" />
+  </Style>
+  <Style Selector="CheckBox.switch /template/ Path#Tick">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="CheckBox.switch:checked /template/ Border#Rail">
+    <Setter Property="Background" Value="{DynamicResource Primary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Primary}" />
+  </Style>
+  <Style Selector="CheckBox.switch:checked /template/ Border#Handle">
+    <Setter Property="Background" Value="{DynamicResource OnPrimary}" />
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Margin" Value="22,0,0,0" />
+  </Style>
+  <Style Selector="CheckBox.switch:checked /template/ Path#Tick">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="CheckBox.switch:disabled">
+    <Setter Property="Opacity" Value="0.4" />
+  </Style>
+
   <!-- Material 3 slider: a thick track, split by a thin upright handle. -->
   <Style Selector="Slider.material">
     <Setter Property="Cursor" Value="Hand" />

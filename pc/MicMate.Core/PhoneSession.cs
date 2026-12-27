@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Net.Sockets;
+using System.Text.Json;
 
 namespace MicMate.Core;
 
@@ -16,10 +17,14 @@ public enum Stage
     AdbFailed,
 }
 
-/// <summary>Where the phone's audio goes. On Windows that is the virtual microphone.</summary>
+/// <summary>Somewhere the phone's audio is played: the virtual microphone, or the user's headphones.</summary>
 public interface IAudioSink : IDisposable
 {
     int SampleRate { get; }
+
+    /// <summary>True once the device is gone, for example because it was unplugged.</summary>
+    bool HasFailed { get; }
+
     void Start(AudioBuffer buffer);
 }
 
@@ -28,7 +33,7 @@ public interface IAudioSink : IDisposable
 /// possible: finds it, installs the app, opens it, connects, and starts over if it is unplugged.
 /// </summary>
 public sealed class PhoneSession(
-    IAdb adb, string apkPath, int apkVersion, Func<IAudioSink?> openSink)
+    IAdb adb, string apkPath, int apkVersion, Func<IReadOnlyList<IAudioSink>> openSinks)
 {
     private static readonly TimeSpan SilenceLimit = TimeSpan.FromSeconds(4);
 
@@ -36,11 +41,15 @@ public sealed class PhoneSession(
     private string? _preparedSerial;
     private int? _port;
     private volatile bool _relaunch;
-    private float _gain = 1;
-    private AudioBuffer? _buffer;
+    private volatile bool _reopenOutputs;
+    private List<Output> _outputs = [];
 
-    /// <summary>Raised from a background thread.</summary>
+    private readonly record struct Output(IAudioSink Sink, AudioBuffer Buffer);
+
+    /// <summary>Raised from a background thread, like <see cref="PhoneSettingsChanged"/>.</summary>
     public event Action<Stage>? StageChanged;
+
+    public event Action? PhoneSettingsChanged;
 
     public Stage Stage { get; private set; } = Stage.Starting;
     public Hello? Phone { get; private set; }
@@ -49,18 +58,8 @@ public sealed class PhoneSession(
     /// <summary>Peak of the latest audio packet, 0 to 1.</summary>
     public float Level { get; private set; }
 
-    /// <summary>False while connected if the virtual microphone could not be opened.</summary>
-    public bool HasOutput { get; private set; }
-
-    public float Gain
-    {
-        get => _gain;
-        set
-        {
-            _gain = value;
-            if (_buffer is { } buffer) buffer.Gain = value;
-        }
-    }
+    /// <summary>Null until the phone has sent them.</summary>
+    public PhoneSettings? PhoneSettings { get; private set; }
 
     public TimeSpan PollInterval { get; init; } = TimeSpan.FromSeconds(1.5);
 
@@ -71,15 +70,15 @@ public sealed class PhoneSession(
         _relaunch = true;
     }
 
-    /// <summary>Drops the connection so the next one picks up a newly installed virtual microphone.</summary>
-    public void Reconnect() => _stream?.Dispose();
+    /// <summary>Asks for the outputs again, after the user picked another or installed the driver.</summary>
+    public void ReopenOutputs() => _reopenOutputs = true;
 
-    public async Task SetMutedAsync(bool muted)
+    public async Task SendAsync(Command command, int value)
     {
         if (_stream is not { } stream) return;
         try
         {
-            await stream.WriteAsync(new[] { (byte)(muted ? 1 : 0) });
+            await stream.WriteAsync(Protocol.Write(command, value));
         }
         catch (Exception e) when (e is IOException or ObjectDisposedException)
         {
@@ -160,7 +159,6 @@ public sealed class PhoneSession(
     {
         using var client = new TcpClient { NoDelay = true };
         using var silence = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        IAudioSink? sink = null;
         try
         {
             silence.CancelAfter(SilenceLimit);
@@ -168,13 +166,11 @@ public sealed class PhoneSession(
             var stream = client.GetStream();
             var hello = await Protocol.ReadHelloAsync(stream, silence.Token);
 
-            sink = openSink();
-            var buffer = new AudioBuffer(hello.SampleRate, sink?.SampleRate ?? hello.SampleRate) { Gain = _gain };
-            _buffer = buffer;
-            sink?.Start(buffer);
-            HasOutput = sink is not null;
+            OpenOutputs(hello.SampleRate);
+            var openedAt = Environment.TickCount64;
             Phone = hello;
             Muted = false;
+            PhoneSettings = null;
             _stream = stream;
             SetStage(Stage.Connected);
 
@@ -186,17 +182,29 @@ public sealed class PhoneSession(
                 switch (type)
                 {
                     case PacketType.Audio:
-                        buffer.Write(packet.AsSpan(0, length));
+                        foreach (var output in _outputs) output.Buffer.Write(packet.AsSpan(0, length));
                         Level = Peak(packet.AsSpan(0, length));
                         break;
                     case PacketType.Muted when length == 1:
                         Muted = packet[0] == 1;
                         break;
+                    case PacketType.Settings:
+                        PhoneSettings = Protocol.ReadSettings(packet.AsSpan(0, length));
+                        PhoneSettingsChanged?.Invoke();
+                        break;
+                }
+
+                // A lost device is retried once a second, in case it comes back.
+                var now = Environment.TickCount64;
+                if (_reopenOutputs || now - openedAt > 1000 && _outputs.Exists(o => o.Sink.HasFailed))
+                {
+                    OpenOutputs(hello.SampleRate);
+                    openedAt = now;
                 }
             }
         }
         catch (Exception e) when (!ct.IsCancellationRequested &&
-                                  e is (IOException or SocketException or InvalidDataException or ObjectDisposedException
+                                  e is (IOException or SocketException or InvalidDataException or JsonException
                                       or OperationCanceledException))
         {
             // adb accepts the connection even when the app is not listening, then closes it.
@@ -208,10 +216,27 @@ public sealed class PhoneSession(
         finally
         {
             _stream = null;
-            _buffer = null;
             Level = 0;
-            sink?.Dispose();
+            CloseOutputs();
         }
+    }
+
+    private void OpenOutputs(int phoneRate)
+    {
+        _reopenOutputs = false;
+        CloseOutputs();
+        var outputs = openSinks()
+            .Select(sink => new Output(sink, new AudioBuffer(phoneRate, sink.SampleRate)))
+            .ToList();
+        foreach (var output in outputs) output.Sink.Start(output.Buffer);
+        _outputs = outputs;
+    }
+
+    private void CloseOutputs()
+    {
+        var outputs = _outputs;
+        _outputs = [];
+        foreach (var output in outputs) output.Sink.Dispose();
     }
 
     private static float Peak(ReadOnlySpan<byte> pcm16)

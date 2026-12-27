@@ -78,14 +78,4 @@ public class AudioBufferTests
         var crossings = second.Zip(second.Skip(1)).Count(p => p.First < 0 && p.Second >= 0);
         Assert.InRange(crossings, 437, 443);
     }
-
-    [Fact]
-    public void GainNeverExceedsFullScale()
-    {
-        var buffer = new AudioBuffer(Rate, Rate) { Gain = 4 };
-        var output = new float[1000];
-        buffer.Write(Tone(4800));
-        buffer.Read(output);
-        Assert.InRange(output.Max(), 0.99f, 1f);
-    }
 }

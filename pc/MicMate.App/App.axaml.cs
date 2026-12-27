@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
@@ -11,6 +13,22 @@ public class App : Application
 {
     // Bump together with versionCode in android/app/build.gradle.kts.
     public const int ApkVersion = 1;
+
+    private static readonly (string Stock, string Role)[] DropDownColors =
+    [
+        ("ComboBoxBackground", nameof(Palette.SurfaceContainerHighest)),
+        ("ComboBoxBackgroundPointerOver", nameof(Palette.SurfaceContainerHighest)),
+        ("ComboBoxBackgroundPressed", nameof(Palette.SurfaceContainerHighest)),
+        ("ComboBoxForeground", nameof(Palette.OnSurface)),
+        ("ComboBoxDropDownGlyphForeground", nameof(Palette.OnSurfaceVariant)),
+        ("ComboBoxDropDownBackground", nameof(Palette.SurfaceContainerHighest)),
+        ("ComboBoxItemForeground", nameof(Palette.OnSurface)),
+        ("ComboBoxItemForegroundSelected", nameof(Palette.OnSecondaryContainer)),
+        ("ComboBoxItemForegroundSelectedPointerOver", nameof(Palette.OnSecondaryContainer)),
+        ("ComboBoxItemBackgroundPointerOver", nameof(Palette.SurfaceContainer)),
+        ("ComboBoxItemBackgroundSelected", nameof(Palette.SecondaryContainer)),
+        ("ComboBoxItemBackgroundSelectedPointerOver", nameof(Palette.SecondaryContainer)),
+    ];
 
     private uint _phoneSeed;
 
@@ -25,7 +43,11 @@ public class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var uninstall = desktop.Args?.Contains("--uninstall") == true;
-            if (uninstall || Installer.ShouldInstall) desktop.MainWindow = new SetupWindow(new Settings(), uninstall);
+            if (uninstall || Installer.ShouldInstall)
+            {
+                var update = desktop.Args?.Contains(SetupWindow.UpdateArgument) == true;
+                desktop.MainWindow = new SetupWindow(new Settings(), uninstall, update);
+            }
             else StartMicMate(desktop);
         }
         base.OnFrameworkInitializationCompleted();
@@ -34,13 +56,17 @@ public class App : Application
     private static void StartMicMate(IClassicDesktopStyleApplicationLifetime desktop)
     {
         var folder = AppContext.BaseDirectory;
+        var settings = new Settings();
         var adb = new Adb(Path.Combine(folder, "adb", OperatingSystem.IsWindows() ? "adb.exe" : "adb"));
         var session = new PhoneSession(adb, Path.Combine(folder, "micmate.apk"), ApkVersion,
-            () => OperatingSystem.IsWindows() ? VirtualMicSink.TryOpen() : null);
+            () => OperatingSystem.IsWindows() ? WindowsOutput.Open(settings) : []);
         var stop = new CancellationTokenSource();
         var run = Task.Run(() => session.RunAsync(stop.Token));
 
-        desktop.MainWindow = new MainWindow(session, new Settings());
+        var window = new MainWindow(session, settings);
+        desktop.MainWindow = window;
+        if (desktop.Args?.Contains("--minimized") == true) window.WindowState = WindowState.Minimized;
+        if (Installer.IsInstalled) _ = KeepUpToDateAsync(window, settings, stop.Token);
         desktop.Exit += (_, _) =>
         {
             stop.Cancel();
@@ -49,7 +75,38 @@ public class App : Application
         };
     }
 
-    /// <summary>Takes on the phone's wallpaper colour, so the two apps match.</summary>
+    private static async Task KeepUpToDateAsync(MainWindow window, Settings settings, CancellationToken ct)
+    {
+        var folder = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MicMate", "update");
+        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+        var updater = new Updater(http, typeof(App).Assembly.GetName().Version!, folder);
+        try
+        {
+            while (true)
+            {
+                if (settings.AutoUpdate)
+                {
+                    try
+                    {
+                        if (await updater.FetchAsync(ct) is var (version, path)) window.OfferUpdate(version, path);
+                    }
+                    catch (Exception e) when (e is HttpRequestException or IOException or UnauthorizedAccessException
+                                                  or InvalidDataException or JsonException or KeyNotFoundException
+                                              || e is OperationCanceledException && !ct.IsCancellationRequested)
+                    {
+                        // Offline, or GitHub is having a bad day. MicMate works without it; try later.
+                    }
+                }
+                await Task.Delay(TimeSpan.FromHours(6), ct);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    /// <summary>Takes on the phone's wallpaper color, so the two apps match.</summary>
     public void UsePhoneColor(uint seed)
     {
         if (seed == 0 || seed == _phoneSeed) return;
@@ -65,5 +122,8 @@ public class App : Application
         var palette = new Palette(seed, ActualThemeVariant == ThemeVariant.Dark);
         foreach (var role in typeof(Palette).GetProperties())
             Resources[role.Name] = new SolidColorBrush(Color.FromUInt32((uint)role.GetValue(palette)!));
+
+        // The names under which the stock drop-down list looks for its colors.
+        foreach (var (stock, role) in DropDownColors) Resources[stock] = Resources[role];
     }
 }

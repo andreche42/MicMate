@@ -1,6 +1,7 @@
 package io.github.andreche42.micmate
 
 import android.os.Build
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
@@ -11,21 +12,14 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -33,6 +27,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -47,6 +42,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -54,8 +50,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.cos
@@ -78,69 +72,7 @@ fun MicMateTheme(content: @Composable () -> Unit) {
 }
 
 @Composable
-fun MicMateScreen(
-    link: Link,
-    muted: Boolean,
-    language: String?,
-    micAllowed: Boolean,
-    batteryLimited: Boolean,
-    onMicClick: () -> Unit,
-    onStart: () -> Unit,
-    onStop: () -> Unit,
-    onFixBattery: () -> Unit,
-    onLanguage: (String) -> Unit,
-) {
-    val (title, detail) = when {
-        !micAllowed -> R.string.permission_title to R.string.permission_detail
-        link == Link.Off -> R.string.off_title to R.string.off_detail
-        link == Link.Waiting -> R.string.waiting_title to R.string.waiting_detail
-        link == Link.MicError -> R.string.mic_error_title to R.string.mic_error_detail
-        muted -> R.string.muted_title to R.string.muted_detail
-        else -> R.string.live_title to R.string.live_detail
-    }
-
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .safeDrawingPadding()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            LanguagePicker(language, onLanguage, Modifier.align(Alignment.End))
-            MicCookie(link == Link.Live, muted, onMicClick)
-            Spacer(Modifier.height(16.dp))
-            Text(
-                stringResource(title),
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(detail),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(24.dp))
-            when {
-                !micAllowed -> Button(onStart) { Text(stringResource(R.string.allow)) }
-                link == Link.Off -> Button(onStart) { Text(stringResource(R.string.start)) }
-                else -> FilledTonalButton(onStop) { Text(stringResource(R.string.stop)) }
-            }
-            Spacer(Modifier.height(24.dp))
-            Column(Modifier.widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (micAllowed && batteryLimited) BatteryCard(onFixBattery)
-                if (micAllowed && link == Link.Waiting) StepsCard()
-            }
-        }
-    }
-}
-
-@Composable
-private fun LanguagePicker(language: String?, onLanguage: (String) -> Unit, modifier: Modifier) {
+fun LanguagePicker(language: String?, onLanguage: (String) -> Unit, modifier: Modifier = Modifier) {
     val options = listOf("en" to R.string.language_english, "it" to R.string.language_italian)
     SingleChoiceSegmentedButtonRow(modifier) {
         options.forEachIndexed { index, (code, name) ->
@@ -158,7 +90,7 @@ private fun LanguagePicker(language: String?, onLanguage: (String) -> Unit, modi
 
 /** The scalloped Material shape that swells with the voice. The Windows app draws the same one. */
 @Composable
-private fun MicCookie(live: Boolean, muted: Boolean, onClick: () -> Unit) {
+fun MicCookie(live: Boolean, muted: Boolean, onClick: () -> Unit) {
     var angle by remember { mutableFloatStateOf(0f) }
     var level by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(live, muted) {
@@ -223,34 +155,35 @@ private fun cookie(center: Offset, radius: Float, angle: Float) = Path().apply {
     close()
 }
 
+/** A still version of the same shape, for the welcome pages. */
 @Composable
-private fun BatteryCard(onFix: () -> Unit) {
+fun IconCookie(@DrawableRes icon: Int) {
     val colors = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(28.dp), color = colors.tertiaryContainer, contentColor = colors.onTertiaryContainer) {
-        Column(Modifier.fillMaxWidth().padding(22.dp)) {
-            Text(stringResource(R.string.battery_title), style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.battery_detail), style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(12.dp))
-            Button(onFix) { Text(stringResource(R.string.battery_action)) }
+    Box(Modifier.size(180.dp), Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            drawPath(cookie(center, size.minDimension / 2, -0.2f), colors.primaryContainer)
+            drawPath(cookie(center, size.minDimension / 2 * 0.76f, 0.1f), colors.primary)
         }
+        Icon(painterResource(icon), contentDescription = null, Modifier.size(56.dp), tint = colors.onPrimary)
     }
 }
 
 @Composable
-private fun StepsCard() {
-    val colors = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(28.dp), color = colors.surfaceContainer) {
-        Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(stringResource(R.string.steps_title), style = MaterialTheme.typography.titleMedium)
-            listOf(R.string.step_1, R.string.step_2, R.string.step_3, R.string.step_4)
-                .forEachIndexed { index, step -> Step(index + 1, step) }
-        }
+fun Card(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surfaceContainer,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(modifier, shape = RoundedCornerShape(28.dp), color = color, contentColor = contentColorFor(color)) {
+        Column(Modifier.fillMaxWidth().padding(22.dp), Arrangement.spacedBy(14.dp), content = content)
     }
 }
 
 @Composable
-private fun Step(number: Int, @StringRes text: Int) {
+fun CardTitle(@StringRes text: Int) = Text(stringResource(text), style = MaterialTheme.typography.titleMedium)
+
+@Composable
+fun Step(number: Int, @StringRes text: Int) {
     val colors = MaterialTheme.colorScheme
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.size(28.dp).background(colors.primaryContainer, CircleShape), Alignment.Center) {

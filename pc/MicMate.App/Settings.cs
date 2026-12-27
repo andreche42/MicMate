@@ -12,12 +12,13 @@ public sealed class Settings
     private readonly string _path;
     private Values _values;
 
-    private sealed record Values(bool Italian, double Volume);
+    private sealed record Values(bool Italian, string? OutputId = null, bool HearYourself = false, bool Welcomed = false,
+        bool AutoUpdate = true);
 
     public Settings(string? path = null)
     {
         _path = path ?? DefaultPath;
-        _values = new Values(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "it", 100);
+        _values = new Values(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "it");
         try
         {
             if (File.Exists(_path))
@@ -43,11 +44,32 @@ public sealed class Settings
         }
     }
 
-    /// <summary>Microphone volume in percent.</summary>
-    public double Volume
+    /// <summary>The Windows sound device that gets the voice, or null for the virtual microphone.</summary>
+    public string? OutputId
     {
-        get => _values.Volume;
-        set => _values = _values with { Volume = value };
+        get => _values.OutputId;
+        set => _values = _values with { OutputId = value };
+    }
+
+    /// <summary>Also play the voice in the user's own headphones.</summary>
+    public bool HearYourself
+    {
+        get => _values.HearYourself;
+        set => _values = _values with { HearYourself = value };
+    }
+
+    /// <summary>True once the user has been through the welcome pages.</summary>
+    public bool Welcomed
+    {
+        get => _values.Welcomed;
+        set => _values = _values with { Welcomed = value };
+    }
+
+    /// <summary>Look for new versions and download them.</summary>
+    public bool AutoUpdate
+    {
+        get => _values.AutoUpdate;
+        set => _values = _values with { AutoUpdate = value };
     }
 
     /// <summary>Picks the text in the chosen language.</summary>

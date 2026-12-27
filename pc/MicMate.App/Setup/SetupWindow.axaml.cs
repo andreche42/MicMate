@@ -9,8 +9,12 @@ public enum SetupStage { Ready, Working, Done, RestartNeeded, Declined, Failed }
 /// <summary>Installs MicMate, or removes it when opened from Windows' list of apps.</summary>
 public partial class SetupWindow : Window
 {
+    /// <summary>Given by a running MicMate that wants to be replaced: install at once, then open it again.</summary>
+    public const string UpdateArgument = "--update";
+
     private readonly Settings _settings;
     private readonly bool _uninstall;
+    private readonly bool _update;
     private SetupStage _stage;
 
     /// <summary>For the XAML previewer only.</summary>
@@ -18,11 +22,12 @@ public partial class SetupWindow : Window
     {
     }
 
-    public SetupWindow(Settings settings, bool uninstall)
+    public SetupWindow(Settings settings, bool uninstall, bool update = false)
     {
         InitializeComponent();
         _settings = settings;
         _uninstall = uninstall;
+        _update = update;
         Language.Settings = settings;
         settings.LanguageChanged += Refresh;
         Closed += (_, _) => settings.LanguageChanged -= Refresh;
@@ -38,6 +43,7 @@ public partial class SetupWindow : Window
         };
         StepsCard.IsVisible = !uninstall;
         Refresh();
+        if (update) Opened += async (_, _) => await GoAsync();
     }
 
     public SetupStage Stage
@@ -78,6 +84,7 @@ public partial class SetupWindow : Window
             ExitCodes.Declined => SetupStage.Declined,
             _ => SetupStage.Failed,
         };
+        if (_update && Stage == SetupStage.Done) await GoAsync();
     }
 
     private void Refresh()
@@ -105,7 +112,7 @@ public partial class SetupWindow : Window
                 T("You can install it again whenever you like.", "Potrai reinstallarlo quando vuoi."),
                 T("Remove", "Rimuovi")),
             (SetupStage.Working, false) => (
-                T("Installing…", "Installo…"),
+                _update ? T("Updating…", "Aggiorno…") : T("Installing…", "Installo…"),
                 T("Accept what Windows asks, including the audio driver.",
                   "Accetta le richieste di Windows, anche quella per il driver audio."),
                 T("Install", "Installa")),

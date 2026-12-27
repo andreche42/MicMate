@@ -1,10 +1,11 @@
 using System.Buffers.Binary;
 using System.Text;
+using System.Text.Json;
 
 namespace MicMate.Core;
 
 /// <summary>What the phone says about itself when a connection opens.</summary>
-/// <param name="SeedColor">ARGB wallpaper colour of the phone, or 0 when the phone has none.</param>
+/// <param name="SeedColor">ARGB wallpaper color of the phone, or 0 when the phone has none.</param>
 public sealed record Hello(int SampleRate, uint SeedColor, string DeviceName);
 
 public enum PacketType : byte
@@ -14,6 +15,37 @@ public enum PacketType : byte
 
     /// <summary>One byte: 1 when the phone is muted, 0 when it is live.</summary>
     Muted = 2,
+
+    /// <summary>JSON: the phone's microphones and how it is using them.</summary>
+    Settings = 3,
+}
+
+/// <summary>What the PC can ask of the phone.</summary>
+public enum Command : byte
+{
+    Mute = 1,
+    UseMic = 2,
+    ReduceNoise = 3,
+    AutoVolume = 4,
+    CancelEcho = 5,
+
+    /// <summary>In percent, up to <see cref="PhoneSettings.MaxVolume"/>.</summary>
+    Volume = 6,
+}
+
+/// <param name="Kind">auto, bottom, back, builtin, wired or usb.</param>
+/// <param name="Name">The product name of a plugged-in microphone, otherwise empty.</param>
+public sealed record PhoneMic(int Id, string Kind, string Name);
+
+/// <summary>
+/// The phone keeps these, whichever side they were changed from. The three switches are null
+/// when the phone has no such feature.
+/// </summary>
+/// <param name="Volume">In percent.</param>
+public sealed record PhoneSettings(
+    IReadOnlyList<PhoneMic> Mics, int Mic, int Volume, bool? ReduceNoise, bool? CancelEcho, bool? AutoVolume)
+{
+    public const int MaxVolume = 300;
 }
 
 /// <summary>
@@ -39,6 +71,19 @@ public static class Protocol
         var name = new byte[BinaryPrimitives.ReadUInt16BigEndian(head.AsSpan(16))];
         await stream.ReadExactlyAsync(name, ct);
         return new Hello(rate, seed, Encoding.UTF8.GetString(name));
+    }
+
+    public static PhoneSettings ReadSettings(ReadOnlySpan<byte> json) =>
+        JsonSerializer.Deserialize<PhoneSettings>(json, JsonSerializerOptions.Web) is { Mics: not null } settings
+            ? settings
+            : throw new InvalidDataException("Empty settings.");
+
+    public static byte[] Write(Command command, int value)
+    {
+        var bytes = new byte[5];
+        bytes[0] = (byte)command;
+        BinaryPrimitives.WriteInt32BigEndian(bytes.AsSpan(1), value);
+        return bytes;
     }
 
     /// <summary>Reads one packet into <paramref name="buffer"/> (at least 65535 bytes).</summary>

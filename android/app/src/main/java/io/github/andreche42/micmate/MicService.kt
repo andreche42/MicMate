@@ -53,6 +53,7 @@ class MicService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        MicSettings.load(this)
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, Language.wrap(this).getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW),

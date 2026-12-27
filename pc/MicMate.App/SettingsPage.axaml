@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:MicMate.App"
+             x:Class="MicMate.App.SettingsPage">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="24,12,24,24" Spacing="12">
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="-8,0,0,4">
+        <Button x:Name="Back" Classes="icon">
+          <Path Data="M20,11H7.83l5.59,-5.59L12,4l-8,8l8,8l1.41,-1.41L7.83,13H20v-2z" />
+        </Button>
+        <TextBlock x:Name="Heading" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <TextBlock x:Name="PhoneTitle" Classes="title" />
+          <TextBlock x:Name="PhoneMissing" Classes="body" />
+          <StackPanel x:Name="PhoneOptions" Spacing="18">
+            <ComboBox x:Name="Mics" />
+            <CheckBox x:Name="Noise" Classes="switch">
+              <StackPanel>
+                <TextBlock x:Name="NoiseTitle" Classes="title" />
+                <TextBlock x:Name="NoiseText" Classes="body" />
+              </StackPanel>
+            </CheckBox>
+            <CheckBox x:Name="Echo" Classes="switch">
+              <StackPanel>
+                <TextBlock x:Name="EchoTitle" Classes="title" />
+                <TextBlock x:Name="EchoText" Classes="body" />
+              </StackPanel>
+            </CheckBox>
+            <CheckBox x:Name="AutoVolume" Classes="switch">
+              <StackPanel>
+                <TextBlock x:Name="AutoVolumeTitle" Classes="title" />
+                <TextBlock x:Name="AutoVolumeText" Classes="body" />
+              </StackPanel>
+            </CheckBox>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <TextBlock x:Name="OutputTitle" Classes="title" />
+          <ComboBox x:Name="Outputs" />
+          <CheckBox x:Name="Hear" Classes="switch" Margin="0,4,0,0">
+            <StackPanel>
+              <TextBlock x:Name="HearTitle" Classes="title" />
+              <TextBlock x:Name="HearText" Classes="body" />
+            </StackPanel>
+          </CheckBox>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="18">
+          <CheckBox x:Name="Startup" Classes="switch">
+            <StackPanel>
+              <TextBlock x:Name="StartupTitle" Classes="title" />
+              <TextBlock x:Name="StartupText" Classes="body" />
+            </StackPanel>
+          </CheckBox>
+          <CheckBox x:Name="Updates" Classes="switch">
+            <StackPanel>
+              <TextBlock x:Name="UpdatesTitle" Classes="title" />
+              <TextBlock x:Name="UpdatesText" Classes="body" />
+            </StackPanel>
+          </CheckBox>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <DockPanel>
+          <local:LanguagePicker x:Name="Language" DockPanel.Dock="Right" />
+          <TextBlock x:Name="LanguageTitle" Classes="title" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+
+      <TextBlock x:Name="About" Classes="body small" Margin="0,8,0,0" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

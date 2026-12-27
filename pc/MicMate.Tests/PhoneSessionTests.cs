@@ -9,7 +9,9 @@ public class PhoneSessionTests
     {
         public AudioBuffer? Buffer;
         public bool Disposed;
+        public bool Failed;
         public int SampleRate => 48000;
+        public bool HasFailed => Failed;
         public void Start(AudioBuffer buffer) => Buffer = buffer;
         public void Dispose() => Disposed = true;
     }
@@ -21,7 +23,7 @@ public class PhoneSessionTests
     }
 
     private static PhoneSession Session(FakePhone phone, FakeSink? sink = null) =>
-        new(phone, "app.apk", 1, () => sink) { PollInterval = TimeSpan.FromMilliseconds(20) };
+        new(phone, "app.apk", 1, () => sink is null ? [] : [sink]) { PollInterval = TimeSpan.FromMilliseconds(20) };
 
     [Fact]
     public async Task InstallsOpensAndStreams()
@@ -37,13 +39,42 @@ public class PhoneSessionTests
         Assert.Equal(new Hello(48000, 0xFF336699, "Ale's Pixel"), session.Phone);
         Assert.Equal((1, 1), (phone.Installs, phone.Launches));
 
-        await session.SetMutedAsync(true);
-        Assert.Equal(1, await phone.Command.Task.WaitAsync(TimeSpan.FromSeconds(2)));
+        await session.SendAsync(Command.Mute, 1);
         await Until(() => session.Muted);
+        await session.SendAsync(Command.UseMic, 8);
+        await session.SendAsync(Command.ReduceNoise, 1);
+        await Until(() => session.PhoneSettings is { Mic: 8, ReduceNoise: true, AutoVolume: null });
 
         await stop.CancelAsync();
         await run;
         Assert.True(sink.Disposed);
+    }
+
+    [Fact]
+    public async Task ChangesAndRecoversOutputsWithoutDroppingThePhone()
+    {
+        using var phone = new FakePhone { Version = 1 };
+        using var stop = new CancellationTokenSource();
+        var opened = new List<FakeSink>();
+        var session = new PhoneSession(phone, "app.apk", 1, () =>
+        {
+            opened.Add(new FakeSink());
+            return [opened[^1]];
+        }) { PollInterval = TimeSpan.FromMilliseconds(20) };
+        var stages = new List<Stage>();
+        session.StageChanged += stages.Add;
+        var run = session.RunAsync(stop.Token);
+        await Until(() => session.Stage == Stage.Connected);
+
+        session.ReopenOutputs();
+        await Until(() => opened.Count == 2 && opened[1].Buffer?.BufferedSamples > 0);
+        Assert.True(opened[0].Disposed);
+
+        opened[1].Failed = true; // the headphones were unplugged
+        await Until(() => opened.Count == 3 && opened[2].Buffer?.BufferedSamples > 0);
+        Assert.Equal(Stage.Connected, Assert.Single(stages));
+        await stop.CancelAsync();
+        await run;
     }
 
     [Fact]

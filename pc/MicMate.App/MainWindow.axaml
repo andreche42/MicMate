@@ -5,17 +5,28 @@
         Title="MicMate" Icon="/Assets/micmate.ico"
         Width="440" Height="760" MinWidth="380" MinHeight="560"
         WindowStartupLocation="CenterScreen">
-  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+  <Panel>
+  <ScrollViewer x:Name="Home" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Margin="24,12,24,24" Spacing="12">
       <Panel>
         <local:MicButton x:Name="Mic" Width="250" Height="250" HorizontalAlignment="Center" />
-        <local:LanguagePicker x:Name="Language" HorizontalAlignment="Right" VerticalAlignment="Top" />
+        <Button x:Name="SettingsButton" Classes="icon" HorizontalAlignment="Right" VerticalAlignment="Top">
+          <Path Data="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94c0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z" />
+        </Button>
       </Panel>
 
       <TextBlock x:Name="Headline" Classes="headline" />
       <TextBlock x:Name="Detail" Classes="body" TextAlignment="Center" Margin="12,0,12,8" />
 
       <Button x:Name="RetryButton" Classes="filled" HorizontalAlignment="Center" Margin="0,0,0,8" />
+
+      <Border x:Name="UpdateCard" Classes="card attention" IsVisible="False">
+        <StackPanel Spacing="10">
+          <TextBlock x:Name="UpdateTitle" Classes="title" />
+          <TextBlock x:Name="UpdateText" Classes="body" />
+          <Button x:Name="UpdateButton" Classes="filled" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
 
       <Border x:Name="DriverCard" Classes="card attention">
         <StackPanel Spacing="10">
@@ -29,13 +40,23 @@
         <StackPanel x:Name="Steps" Spacing="14" />
       </Border>
 
+      <Border x:Name="ManualCard" Classes="card">
+        <StackPanel Spacing="14">
+          <TextBlock x:Name="ManualTitle" Classes="title" />
+          <local:QrCode x:Name="Qr" Width="180" Height="180" HorizontalAlignment="Center" />
+          <TextBlock x:Name="ManualText" Classes="body" />
+          <Button x:Name="GitHubButton" Classes="filled" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+      <Button x:Name="ManualButton" Classes="text" HorizontalAlignment="Center" />
+
       <Border x:Name="VolumeCard" Classes="card">
         <StackPanel Spacing="4">
           <DockPanel>
             <TextBlock x:Name="VolumeLabel" DockPanel.Dock="Right" Classes="body" />
             <TextBlock x:Name="VolumeTitle" Classes="title" />
           </DockPanel>
-          <Slider x:Name="Volume" Classes="material" Minimum="0" Maximum="300" Value="100"
+          <Slider x:Name="Volume" Classes="material" Minimum="0" Maximum="300" Value="100" SmallChange="5" LargeChange="10"
                   AutomationProperties.LabeledBy="{Binding #VolumeTitle}" />
         </StackPanel>
       </Border>
@@ -48,4 +69,7 @@
       </Border>
     </StackPanel>
   </ScrollViewer>
+  <local:WelcomePage x:Name="WelcomePage" IsVisible="False" />
+  <local:SettingsPage x:Name="SettingsPage" IsVisible="False" />
+  </Panel>
 </Window>

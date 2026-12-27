@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.Json;
 using MicMate.Core;
 
 namespace MicMate.Tests;
@@ -16,7 +17,8 @@ public sealed class FakePhone : IAdb, IDisposable
     public int Installs, Launches;
     public bool AppOpen = true;
     public TcpClient? Client;
-    public TaskCompletionSource<byte> Command = new();
+    public PhoneSettings Settings = new(
+        [new(0, "auto", ""), new(7, "bottom", ""), new(8, "back", ""), new(21, "usb", "Blue Yeti")], 0, 100, false, false, null);
 
     public FakePhone()
     {
@@ -46,12 +48,23 @@ public sealed class FakePhone : IAdb, IDisposable
             BinaryPrimitives.WriteUInt16BigEndian(hello.AsSpan(16), (ushort)name.Length);
             name.CopyTo(hello, 18);
             await stream.WriteAsync(hello);
+            await SendSettingsAsync(stream);
             _ = Task.Run(async () =>
             {
-                var b = new byte[1];
-                await stream.ReadExactlyAsync(b);
-                Command.TrySetResult(b[0]);
-                await stream.WriteAsync(new byte[] { 2, 0, 1, b[0] });
+                var command = new byte[5];
+                while (true)
+                {
+                    await stream.ReadExactlyAsync(command);
+                    var value = BinaryPrimitives.ReadInt32BigEndian(command.AsSpan(1));
+                    switch ((Command)command[0])
+                    {
+                        case Command.Mute: await stream.WriteAsync(new byte[] { 2, 0, 1, (byte)value }); break;
+                        case Command.UseMic: Settings = Settings with { Mic = value }; break;
+                        case Command.Volume: Settings = Settings with { Volume = value }; break;
+                        case Command.ReduceNoise: Settings = Settings with { ReduceNoise = value == 1 }; break;
+                    }
+                    await SendSettingsAsync(stream);
+                }
             });
             var audio = new byte[3 + 960];
             audio[0] = 1;
@@ -61,6 +74,12 @@ public sealed class FakePhone : IAdb, IDisposable
         }
         catch (IOException) { }
         catch (ObjectDisposedException) { }
+    }
+
+    private async Task SendSettingsAsync(Stream stream)
+    {
+        var json = JsonSerializer.SerializeToUtf8Bytes(Settings, JsonSerializerOptions.Web);
+        await stream.WriteAsync(new byte[] { 3, (byte)(json.Length >> 8), (byte)json.Length }.Concat(json).ToArray());
     }
 
     public Task<Phone> FindPhoneAsync(CancellationToken ct) => Task.FromResult(Phone);

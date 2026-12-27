@@ -2,6 +2,7 @@ package io.github.andreche42.micmate
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -10,22 +11,33 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
+/** What the owner has allowed or turned on outside the app. */
+data class PhoneSetup(
+    val micAllowed: Boolean = false,
+    val batteryExempt: Boolean = false,
+    val developer: Boolean = false,
+    val usbDebugging: Boolean = false,
+)
+
 class MainActivity : ComponentActivity() {
-    private var micAllowed by mutableStateOf(false)
-    private var batteryLimited by mutableStateOf(false)
+    private var setup by mutableStateOf(PhoneSetup())
+    private var askedBefore = false
 
     private val askPermissions = registerForActivityResult(RequestMultiplePermissions()) {
         refresh()
-        if (micAllowed) MicService.start(this)
+        if (setup.micAllowed) MicService.start(this)
     }
 
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Language.wrap(newBase))
@@ -33,37 +45,57 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        MicSettings.load(this)
         refresh()
+        val preferences = getSharedPreferences("settings", MODE_PRIVATE)
+        val welcomed = preferences.getBoolean(KEY_WELCOMED, false)
         // Opening the app is all it takes, whether the owner does it or the PC through the cable.
-        if (savedInstanceState == null) start()
+        // The first time, the welcome pages explain the permission before asking for it.
+        if (savedInstanceState == null && (welcomed || setup.micAllowed)) start()
 
         setContent {
-            val link by MicState.link.collectAsStateWithLifecycle()
+            var welcome by rememberSaveable { mutableStateOf(!welcomed) }
+            var settings by rememberSaveable { mutableStateOf(false) }
             val language by Language.observe(this).collectAsStateWithLifecycle()
-            val muted by MicState.muted.collectAsStateWithLifecycle()
             MicMateTheme {
-                MicMateScreen(
-                    link = link,
-                    muted = muted,
-                    language = language,
-                    micAllowed = micAllowed,
-                    batteryLimited = batteryLimited,
-                    onMicClick = { if (link == Link.Live) MicState.muted.value = !muted },
-                    onStart = ::start,
-                    onStop = { MicService.stop(this) },
-                    onFixBattery = ::askToIgnoreBattery,
-                    onLanguage = {
-                        Language.choose(this, it)
-                        recreate()
-                    },
-                )
+                when {
+                    welcome -> WelcomeScreen(
+                        setup = setup,
+                        language = language,
+                        onLanguage = ::changeLanguage,
+                        onAllowMic = ::start,
+                        onFixBattery = ::askToIgnoreBattery,
+                        onOpenAbout = { open(Settings.ACTION_DEVICE_INFO_SETTINGS) },
+                        onOpenDeveloper = { open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS) },
+                        onDone = {
+                            preferences.edit { putBoolean(KEY_WELCOMED, true) }
+                            welcome = false
+                        },
+                    )
+                    settings -> {
+                        BackHandler { settings = false }
+                        SettingsScreen(
+                            batteryExempt = setup.batteryExempt,
+                            language = language,
+                            onLanguage = ::changeLanguage,
+                            onFixBattery = ::askToIgnoreBattery,
+                            onBack = { settings = false },
+                        )
+                    }
+                    else -> HomeScreen(
+                        setup = setup,
+                        onStart = ::start,
+                        onStop = { MicService.stop(this) },
+                        onSettings = { settings = true },
+                    )
+                }
             }
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.getBooleanExtra(EXTRA_START, false)) start()
+        if (intent.getBooleanExtra(EXTRA_START, false) && setup.micAllowed) start()
     }
 
     override fun onResume() {
@@ -72,18 +104,28 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun refresh() {
-        micAllowed = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-        batteryLimited = !getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+        fun isOn(setting: String) = Settings.Global.getInt(contentResolver, setting, 0) == 1
+        setup = PhoneSetup(
+            micAllowed = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED,
+            batteryExempt = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
+            developer = isOn(Settings.Global.DEVELOPMENT_SETTINGS_ENABLED),
+            usbDebugging = isOn(Settings.Global.ADB_ENABLED),
+        )
+    }
+
+    private fun changeLanguage(language: String) {
+        Language.choose(this, language)
+        recreate()
     }
 
     private fun start() {
-        if (micAllowed) {
+        if (setup.micAllowed) {
             MicService.start(this)
             return
         }
         // After two refusals Android stops asking, and only its settings page can help.
         if (askedBefore && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
-            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
+            open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName")
             return
         }
         askedBefore = true
@@ -96,14 +138,21 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private var askedBefore = false
-
     @SuppressLint("BatteryLife") // working with the screen off is the point of the app
-    private fun askToIgnoreBattery() = startActivity(
-        Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:$packageName".toUri()),
-    )
+    private fun askToIgnoreBattery() =
+        open(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:$packageName")
+
+    private fun open(action: String, data: String? = null) {
+        try {
+            startActivity(Intent(action, data?.toUri()))
+        } catch (_: ActivityNotFoundException) {
+            // Some makers leave these pages out. The main settings always exist.
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
+    }
 
     companion object {
         const val EXTRA_START = "start"
+        private const val KEY_WELCOMED = "welcomed"
     }
 }

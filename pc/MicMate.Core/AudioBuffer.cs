@@ -35,9 +35,6 @@ public sealed class AudioBuffer
         _baseStep = (double)inputRate / outputRate;
     }
 
-    /// <summary>Volume applied on output; 1 leaves the signal as it is.</summary>
-    public float Gain { get; set; } = 1;
-
     public int BufferedSamples
     {
         get { lock (_lock) return _count; }
@@ -96,7 +93,7 @@ public sealed class AudioBuffer
                 }
                 var a = _ring[_start];
                 var b = _ring[(_start + 1) % _ring.Length];
-                output[i] = Math.Clamp((float)(a + (b - a) * _fraction) * Gain, -1f, 1f);
+                output[i] = (float)(a + (b - a) * _fraction);
 
                 _fraction += step;
                 var whole = (int)_fraction;

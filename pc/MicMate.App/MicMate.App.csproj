@@ -24,6 +24,7 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.24" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
     <PackageReference Include="NAudio.Wasapi" Version="2.3.0" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
     <ProjectReference Include="../MicMate.Core/MicMate.Core.csproj" />
   </ItemGroup>
 </Project>

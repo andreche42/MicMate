@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using MicMate.Core;
@@ -28,13 +30,20 @@ public partial class MainWindow : Window
         T("Then press Try again.", "Poi premi Riprova."),
     ];
 
+    private const string ReleasePage = "https://github.com/andreche42/MicMate/releases/latest";
+    private const string ApkLink = ReleasePage + "/download/MicMate.apk";
+
     private readonly PhoneSession _session;
     private readonly Settings _settings;
     private readonly DispatcherTimer _timer;
     private int? _driverResult;
+    private long _volumeChangedAt = -1000;
+    private bool _showingVolume;
+    private bool _manual;
+    private (Version Version, string Path)? _update;
 
     /// <summary>For the XAML previewer only.</summary>
-    public MainWindow() : this(new PhoneSession(new Adb("adb"), "", 0, () => null), new Settings())
+    public MainWindow() : this(new PhoneSession(new Adb("adb"), "", 0, () => []), new Settings())
     {
     }
 
@@ -43,17 +52,29 @@ public partial class MainWindow : Window
         InitializeComponent();
         _session = session;
         _settings = settings;
-        Language.Settings = settings;
+        Qr.Text = ApkLink;
+        ManualButton.Click += (_, _) =>
+        {
+            _manual = !_manual;
+            Refresh();
+        };
+        GitHubButton.Click += async (_, _) => await Launcher.LaunchUriAsync(new Uri(ReleasePage));
+        UpdateButton.Click += (_, _) => InstallUpdate();
+        if (!settings.Welcomed) Welcome();
+        SettingsPage.Attach(session, settings);
+        SettingsPage.Closed += () => ShowSettings(false);
+        SettingsButton.Click += (_, _) => ShowSettings(true);
         settings.LanguageChanged += Refresh;
 
         Mic.LevelSource = () => _session.Level;
         Mic.Click += async (_, _) =>
         {
-            if (_session.Stage == Stage.Connected) await _session.SetMutedAsync(!_session.Muted);
+            if (_session.Stage == Stage.Connected) await _session.SendAsync(Command.Mute, _session.Muted ? 0 : 1);
         };
         RetryButton.Click += (_, _) => _session.Retry();
         DriverButton.Click += async (_, _) => await InstallDriverAsync();
-        Volume.ValueChanged += (_, _) => UpdateVolume();
+        Volume.ValueChanged += async (_, _) => await ChangeVolumeAsync();
+        _session.PhoneSettingsChanged += () => Dispatcher.UIThread.Post(ShowVolume);
         PropertyChanged += (_, e) =>
         {
             if (e.Property == WindowStateProperty) Mic.Paused = WindowState == WindowState.Minimized;
@@ -70,15 +91,52 @@ public partial class MainWindow : Window
         };
 
         DriverCard.IsVisible = OperatingSystem.IsWindows() && !VirtualMic.IsInstalled;
-        Volume.Value = settings.Volume;
-        UpdateVolume();
         Refresh();
     }
 
     private string T(string english, string italian) => _settings.T(english, italian);
 
+    /// <summary>Offers a version that has already been downloaded.</summary>
+    public void OfferUpdate(Version version, string path)
+    {
+        _update = (version, path);
+        UpdateCard.IsVisible = true;
+        Refresh();
+    }
+
+    /// <summary>Hands over to the new version's installer, which opens MicMate again when it is done.</summary>
+    private void InstallUpdate()
+    {
+        Process.Start(new ProcessStartInfo(_update!.Value.Path, SetupWindow.UpdateArgument) { UseShellExecute = true })?.Dispose();
+        Close();
+    }
+
+    private void Welcome()
+    {
+        Home.IsVisible = false;
+        WelcomePage.IsVisible = true;
+        WelcomePage.Attach(_settings);
+        WelcomePage.Finished += () =>
+        {
+            _settings.Welcomed = true;
+            _settings.Save();
+            WelcomePage.IsVisible = false;
+            Home.IsVisible = true;
+        };
+    }
+
+    private void ShowSettings(bool show)
+    {
+        SettingsPage.IsVisible = show;
+        Home.IsVisible = !show;
+        Mic.Paused = show;
+        if (show) SettingsPage.Refresh();
+        else _settings.Save();
+    }
+
     public void Refresh()
     {
+        AutomationProperties.SetName(SettingsButton, T("Settings", "Impostazioni"));
         var stage = _session.Stage;
         var connected = stage == Stage.Connected;
         if (connected && _session.Phone is { } phone) (Application.Current as App)?.UsePhoneColor(phone.SeedColor);
@@ -121,12 +179,29 @@ public partial class MainWindow : Window
         UseText.Text = T("In the audio settings, choose this microphone:",
             "Nelle impostazioni audio scegli questo microfono:");
         RefreshDriverCard();
+        UpdateTitle.Text = T($"MicMate {_update?.Version} is ready", $"MicMate {_update?.Version} è pronto");
+        UpdateText.Text = T("It takes a moment and updates your phone too.", "Ci vuole un attimo e si aggiorna anche il telefono.");
+        UpdateButton.Content = T("Update now", "Aggiorna ora");
 
         RetryButton.IsVisible = stage is Stage.InstallBlocked or Stage.InstallFailed or Stage.WaitingForApp;
         RetryButton.Content = stage == Stage.WaitingForApp
             ? T("Open the app on the phone", "Apri l'app sul telefono")
             : T("Try again", "Riprova");
-        StepsCard.IsVisible = stage is Stage.NoPhone or Stage.InstallBlocked;
+        // Installing by hand is offered wherever the automatic way has not worked yet.
+        var needsApp = stage is Stage.NoPhone or Stage.InstallBlocked or Stage.InstallFailed;
+        ManualButton.IsVisible = needsApp;
+        ManualButton.Content = _manual
+            ? T("Back to the automatic install", "Torna all'installazione automatica")
+            : T("Prefer installing manually?", "Preferisci installarla a mano?");
+        ManualCard.IsVisible = needsApp && _manual;
+        ManualTitle.Text = T("Install the Android app yourself", "Installa tu l'app Android");
+        ManualText.Text = T(
+            "Scan the code with your phone to download MicMate.apk, then open it and allow the install. " +
+            "The app then shows you how to turn on USB debugging, which carries your voice through the cable.",
+            "Inquadra il codice con il telefono per scaricare MicMate.apk, poi aprilo e consenti l'installazione. " +
+            "L'app ti mostra poi come attivare il Debug USB, che porta la tua voce attraverso il cavo.");
+        GitHubButton.Content = T("Open GitHub", "Apri GitHub");
+        StepsCard.IsVisible = !_manual && stage is (Stage.NoPhone or Stage.InstallBlocked);
         if (StepsCard.IsVisible) ShowSteps(stage == Stage.NoPhone ? FirstTimeSteps : BlockedSteps);
         VolumeCard.IsVisible = UseCard.IsVisible = connected;
         RefreshMute();
@@ -168,11 +243,21 @@ public partial class MainWindow : Window
         }
     }
 
-    private void UpdateVolume()
+    private async Task ChangeVolumeAsync()
     {
-        _settings.Volume = Volume.Value;
-        _session.Gain = (float)(Volume.Value / 100);
         VolumeLabel.Text = $"{Volume.Value:0}%";
+        if (_showingVolume) return;
+        _volumeChangedAt = Environment.TickCount64;
+        await _session.SendAsync(Command.Volume, (int)Volume.Value);
+    }
+
+    /// <summary>Follows the phone, except while the user drags: its answers lag a little behind.</summary>
+    private void ShowVolume()
+    {
+        if (_session.PhoneSettings is not { } phone || Environment.TickCount64 - _volumeChangedAt < 500) return;
+        _showingVolume = true;
+        Volume.Value = phone.Volume;
+        _showingVolume = false;
     }
 
     private async Task InstallDriverAsync()
@@ -184,7 +269,7 @@ public partial class MainWindow : Window
         if (_driverResult == ExitCodes.Ok)
         {
             DriverCard.IsVisible = false;
-            _session.Reconnect();
+            _session.ReopenOutputs();
         }
         RefreshDriverCard();
     }

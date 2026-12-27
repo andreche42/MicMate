@@ -107,25 +107,70 @@ public static class VirtualMic
     }
 }
 
-/// <summary>Plays the phone's audio into the virtual microphone.</summary>
+public sealed record OutputDevice(string Id, string Name);
+
+/// <summary>Plays the phone's audio into a Windows sound device.</summary>
 [SupportedOSPlatform("windows")]
-public sealed class VirtualMicSink : IAudioSink
+public sealed class WindowsOutput : IAudioSink
 {
     private readonly WasapiOut _output;
+    private volatile bool _failed;
 
-    private VirtualMicSink(MMDevice device)
+    private WindowsOutput(MMDevice device)
     {
         SampleRate = device.AudioClient.MixFormat.SampleRate;
         _output = new WasapiOut(device, AudioClientShareMode.Shared, useEventSync: true, latency: 30);
+        _output.PlaybackStopped += (_, e) => _failed |= e.Exception is not null;
     }
 
     public int SampleRate { get; }
 
-    public static VirtualMicSink? TryOpen()
+    public bool HasFailed => _failed;
+
+    /// <summary>The active outputs, except the virtual microphone, which is always offered first.</summary>
+    public static IReadOnlyList<OutputDevice> List()
+    {
+        using var devices = new MMDeviceEnumerator();
+        var cable = VirtualMic.FindInput()?.ID;
+        return devices.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active)
+            .Where(d => d.ID != cable)
+            .Select(d => new OutputDevice(d.ID, d.FriendlyName))
+            .ToList();
+    }
+
+    /// <summary>Where the settings say the voice should go. Devices that won't open are left out.</summary>
+    public static IReadOnlyList<IAudioSink> Open(Settings settings)
+    {
+        using var devices = new MMDeviceEnumerator();
+        var chosen = Get(devices, settings.OutputId) ?? VirtualMic.FindInput();
+        var speakers = settings.HearYourself && devices.HasDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia)
+            ? devices.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia)
+            : null;
+
+        var outputs = new List<IAudioSink>();
+        if (TryOpen(chosen) is { } main) outputs.Add(main);
+        if (speakers?.ID != chosen?.ID && TryOpen(speakers) is { } monitor) outputs.Add(monitor);
+        return outputs;
+    }
+
+    private static MMDevice? Get(MMDeviceEnumerator devices, string? id)
+    {
+        if (id is null) return null;
+        try
+        {
+            return devices.GetDevice(id) is { State: DeviceState.Active } device ? device : null;
+        }
+        catch (COMException)
+        {
+            return null; // unplugged for good
+        }
+    }
+
+    private static WindowsOutput? TryOpen(MMDevice? device)
     {
         try
         {
-            return VirtualMic.FindInput() is { } device ? new VirtualMicSink(device) : null;
+            return device is null ? null : new WindowsOutput(device);
         }
         catch (COMException)
         {
@@ -135,8 +180,15 @@ public sealed class VirtualMicSink : IAudioSink
 
     public void Start(AudioBuffer buffer)
     {
-        _output.Init(new StereoSource(buffer, SampleRate));
-        _output.Play();
+        try
+        {
+            _output.Init(new StereoSource(buffer, SampleRate));
+            _output.Play();
+        }
+        catch (COMException)
+        {
+            _failed = true;
+        }
     }
 
     public void Dispose() => _output.Dispose();

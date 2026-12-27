@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:MicMate.App"
+             x:Class="MicMate.App.WelcomePage">
+  <DockPanel Margin="28,24">
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+        <Button x:Name="Back" Classes="text" />
+        <Button x:Name="Next" Classes="filled" />
+      </StackPanel>
+      <StackPanel x:Name="Dots" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <Border Classes="dot" />
+        <Border Classes="dot" />
+        <Border Classes="dot" />
+      </StackPanel>
+    </DockPanel>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="14" VerticalAlignment="Center">
+        <local:MicButton x:Name="Mic" Look="Live" Width="230" Height="230" HorizontalAlignment="Center" IsHitTestVisible="False" />
+        <TextBlock x:Name="Headline" Classes="headline" />
+        <TextBlock x:Name="Detail" Classes="body" TextAlignment="Center" Margin="0,0,0,8" />
+        <local:LanguagePicker x:Name="Language" HorizontalAlignment="Center" />
+        <Border x:Name="MicCard" Classes="card">
+          <StackPanel Spacing="4">
+            <TextBlock x:Name="MicLabel" Classes="body" />
+            <TextBlock FontSize="20" FontWeight="SemiBold" Text="CABLE Output" />
+          </StackPanel>
+        </Border>
+        <Border x:Name="StartupCard" Classes="card">
+          <CheckBox x:Name="Startup" Classes="switch">
+            <StackPanel>
+              <TextBlock x:Name="StartupTitle" Classes="title" />
+              <TextBlock x:Name="StartupText" Classes="body" />
+            </StackPanel>
+          </CheckBox>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

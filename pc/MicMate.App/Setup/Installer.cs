@@ -28,8 +28,11 @@ public static class Installer
         Assembly.GetExecutingAssembly().GetManifestResourceNames().Contains("payload.zip");
 
     /// <summary>True for the file downloaded from GitHub, false once installed or in development.</summary>
-    public static bool ShouldInstall => HasPayload &&
-        !string.Equals(Environment.ProcessPath, InstalledExe, StringComparison.OrdinalIgnoreCase);
+    public static bool ShouldInstall => HasPayload && !IsInstalled;
+
+    /// <summary>True when this is the copy in Program Files.</summary>
+    public static bool IsInstalled =>
+        string.Equals(Environment.ProcessPath, InstalledExe, StringComparison.OrdinalIgnoreCase);
 
     [SupportedOSPlatform("windows")]
     public static int Install(Action<int> report)
@@ -67,6 +70,7 @@ public static class Installer
         {
             StopRunningCopies(window);
             foreach (var shortcut in Shortcuts()) File.Delete(shortcut);
+            StartWithWindows.IsOn = false;
             Registry.LocalMachine.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false);
 
             // This very file is in the folder, so it can only go once this process has ended.

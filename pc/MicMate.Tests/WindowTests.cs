@@ -42,7 +42,7 @@ public class WindowTests
     public async Task EachStageTellsTheUserWhatToDo(PhoneState phone, InstallResult install, Stage stage, string headline)
     {
         using var stop = new CancellationTokenSource();
-        var session = new PhoneSession(new StuckAdb(new Phone(phone, "R58"), install), "", 1, () => null);
+        var session = new PhoneSession(new StuckAdb(new Phone(phone, "R58"), install), "", 1, () => []);
         var window = new MainWindow(session, English());
         window.Show();
         var run = session.RunAsync(stop.Token);
@@ -60,7 +60,7 @@ public class WindowTests
     {
         using var phone = new FakePhone { Version = 1 };
         using var stop = new CancellationTokenSource();
-        var session = new PhoneSession(phone, "", 1, () => null);
+        var session = new PhoneSession(phone, "", 1, () => []);
         var window = new MainWindow(session, English());
         window.Show();
         var run = Task.Run(() => session.RunAsync(stop.Token));
@@ -72,10 +72,28 @@ public class WindowTests
         await Task.Delay(300);
         Shoot(window, "ConnectedDark");
 
+        var volume = window.FindControl<Slider>("Volume")!;
+        volume.Value = 150;
+        await Until(() => phone.Settings.Volume == 150);
+
+        var settings = window.FindControl<SettingsPage>("SettingsPage")!;
+        Click(window, window.FindControl<Button>("SettingsButton")!);
+        await Until(() => settings.IsVisible);
+        var mics = settings.FindControl<ComboBox>("Mics")!;
+        Assert.Equal("Automatic", mics.SelectedItem!.ToString());
+        mics.SelectedIndex = 3;
+        await Until(() => phone.Settings.Mic == 21);
+        Click(window, settings.FindControl<CheckBox>("Noise")!);
+        await Until(() => phone.Settings.ReduceNoise == true);
+        Assert.False(settings.FindControl<CheckBox>("AutoVolume")!.IsEnabled);
+        await Task.Delay(500);
+        Assert.Equal("USB microphone (Blue Yeti)", mics.SelectedItem!.ToString());
+        Shoot(window, "SettingsDark");
+        Click(window, settings.FindControl<Button>("Back")!);
+        await Until(() => !settings.IsVisible);
+
         var mic = window.FindControl<MicButton>("Mic")!;
-        var spot = mic.TranslatePoint(new Point(mic.Bounds.Width / 2, mic.Bounds.Height / 2), window)!.Value;
-        window.MouseDown(spot, Avalonia.Input.MouseButton.Left);
-        window.MouseUp(spot, Avalonia.Input.MouseButton.Left);
+        Click(window, mic);
         await Until(() => headline.Text == "Microphone off");
         await Task.Delay(300);
         Shoot(window, "MutedDark");
@@ -108,6 +126,55 @@ public class WindowTests
     }
 
     [AvaloniaFact]
+    public async Task TheFirstRunWelcomesTheUserOnce()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"micmate-{Guid.NewGuid():N}", "settings.json");
+        var session = new PhoneSession(new StuckAdb(Phone.None, InstallResult.Ok), "", 1, () => []);
+        var window = new MainWindow(session, new Settings(path) { Italian = false });
+        window.Show();
+        var welcome = window.FindControl<WelcomePage>("WelcomePage")!;
+        for (var page = 1; page <= 3; page++)
+        {
+            Assert.True(welcome.IsVisible);
+            await Task.Delay(400);
+            Shoot(window, $"Welcome{page}");
+            Click(window, welcome.FindControl<Button>("Next")!);
+        }
+        Assert.False(welcome.IsVisible);
+        Assert.True(window.FindControl<Control>("Home")!.IsVisible);
+        window.Close();
+        Assert.True(new Settings(path).Welcomed);
+    }
+
+    [AvaloniaFact]
+    public async Task TheAppCanBeInstalledByHand()
+    {
+        using var stop = new CancellationTokenSource();
+        var session = new PhoneSession(new StuckAdb(Phone.None, InstallResult.Ok), "", 1, () => []);
+        var window = new MainWindow(session, English());
+        window.Show();
+        var run = session.RunAsync(stop.Token);
+        await Until(() => session.Stage == Stage.NoPhone);
+        Dispatcher.UIThread.RunJobs();
+        var manual = window.FindControl<Control>("ManualCard")!;
+        Assert.False(manual.IsVisible);
+        var button = window.FindControl<Button>("ManualButton")!;
+        Assert.Equal("Prefer installing manually?", button.Content);
+        button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.True(manual.IsVisible);
+        Assert.False(window.FindControl<Control>("StepsCard")!.IsVisible);
+        await Task.Delay(300);
+        Shoot(window, "Manual");
+        window.OfferUpdate(new Version(9, 8, 7), "setup.exe");
+        Assert.Equal("MicMate 9.8.7 is ready", window.FindControl<TextBlock>("UpdateTitle")!.Text);
+        await Task.Delay(300);
+        Shoot(window, "Update");
+        await stop.CancelAsync();
+        await run;
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task LanguageCanBeChangedAndIsRemembered()
     {
         var path = Path.Combine(Path.GetTempPath(), $"micmate-{Guid.NewGuid():N}", "settings.json");
@@ -117,9 +184,7 @@ public class WindowTests
         Assert.Equal("Install MicMate", headline.Text);
 
         var picker = window.FindControl<LanguagePicker>("Language")!;
-        var spot = picker.TranslatePoint(new Point(picker.Bounds.Width - 15, picker.Bounds.Height / 2), window)!.Value;
-        window.MouseDown(spot, Avalonia.Input.MouseButton.Left);
-        window.MouseUp(spot, Avalonia.Input.MouseButton.Left);
+        Click(window, picker, picker.Bounds.Width - 15);
         await Until(() => headline.Text == "Installa MicMate");
         await Task.Delay(300);
         Shoot(window, "SetupItalian");
@@ -128,7 +193,15 @@ public class WindowTests
     }
 
     private static Settings English() =>
-        new(Path.Combine(Path.GetTempPath(), $"micmate-{Guid.NewGuid():N}", "settings.json")) { Italian = false };
+        new(Path.Combine(Path.GetTempPath(), $"micmate-{Guid.NewGuid():N}", "settings.json")) { Italian = false, Welcomed = true };
+
+    private static void Click(Window window, Control control, double? x = null)
+    {
+        var spot = control.TranslatePoint(
+            new Point(x ?? control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(spot, Avalonia.Input.MouseButton.Left);
+        window.MouseUp(spot, Avalonia.Input.MouseButton.Left);
+    }
 
     private static async Task Until(Func<bool> condition)
     {

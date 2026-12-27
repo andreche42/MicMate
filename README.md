@@ -8,7 +8,7 @@
 Plug in the USB cable and talk. It works in Discord, in games, everywhere.
 
 [![Build](https://github.com/andreche42/MicMate/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/andreche42/MicMate/actions/workflows/build.yml)
-[![Licence AGPL v3](docs/images/badges/license.svg)](LICENSE)
+[![License AGPL v3](docs/images/badges/license.svg)](LICENSE)
 [![Windows 11](docs/images/badges/windows-11.svg)](#-install)
 [![Windows 10](docs/images/badges/windows-10.svg)](#-install)
 [![Android 8+](docs/images/badges/android.svg)](#-install)
@@ -38,14 +38,14 @@ Plug in the USB cable and talk. It works in Discord, in games, everywhere.
 - 🔁 **Reconnects by itself.** Unplug the cable, plug it back in, and you're live again.
 - 🎙️ **Mute from either side.** Click the microphone on the PC, or tap it on the phone.
 - 🎚️ **Volume up to 300%**, for quiet voices and distant phones.
-- 🎨 **Material You.** The phone app takes its colours from your wallpaper, and the PC app matches the phone.
+- 🎨 **Material You.** The phone app takes its colors from your wallpaper, and the PC app matches the phone.
 - 🌍 **English and Italian**, switchable at any time in both apps.
 - 🔒 **Private.** The Android app has no internet permission: your voice can only leave through the cable.
 
 ## 🚀 Install
 
 1. Download **MicMateSetup.exe** from the [releases page](https://github.com/andreche42/MicMate/releases), open it and press **Install**.<br>
-   MicMate isn't signed with a paid certificate, so Windows may say it doesn't recognise it. Choose **More info**, then **Run anyway**.
+   MicMate isn't signed with a paid certificate, so Windows may say it doesn't recognize it. Choose **More info**, then **Run anyway**.
 2. On the phone, turn on **USB debugging**. You only do this once:
    - in **Settings › About phone**, tap **Build number** 7 times;
    - search for **USB debugging** in Settings and turn it on.
@@ -95,10 +95,10 @@ dotnet publish pc/MicMate.App -c Release -r win-x64 -o dist/publish
 
 `dist/publish/MicMate.exe` is both the app and its installer. Run the tests with `dotnet test pc`.
 
-## 📄 Licence
+## 📄 License
 
 MicMate is free software under the [GNU AGPL 3.0](LICENSE).
 
 The installer also carries software by others, under its own terms: see [THIRD-PARTY.md](THIRD-PARTY.md).
-In particular, the virtual microphone is **VB-CABLE** by VB-Audio, which is not covered by MicMate's licence.
+In particular, the virtual microphone is **VB-CABLE** by VB-Audio, which is not covered by MicMate's license.
 The origin of VB-CABLE: [www.vb-cable.com](https://www.vb-cable.com). VB-CABLE is a donationware, all participations are welcome.

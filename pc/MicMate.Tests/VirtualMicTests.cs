@@ -19,8 +19,8 @@ public class VirtualMicTests
     {
         if (Environment.GetEnvironmentVariable("MICMATE_VBCABLE") is null) return;
 
-        using var sink = VirtualMicSink.TryOpen();
-        Assert.NotNull(sink);
+        var settings = new Settings(Path.Combine(Path.GetTempPath(), $"micmate-{Guid.NewGuid():N}.json"));
+        using var sink = WindowsOutput.Open(settings).Single();
         var buffer = new AudioBuffer(48000, sink.SampleRate);
         sink.Start(buffer);
 
@@ -51,6 +51,7 @@ public class VirtualMicTests
             if (wait > 0) await Task.Delay((int)wait);
         }
         capture.StopRecording();
+        Assert.False(sink.HasFailed);
 
         var second = heard.TakeLast(format.SampleRate * 2).Take(format.SampleRate).ToArray();
         var crossings = second.Zip(second.Skip(1)).Count(p => p.First < 0 && p.Second >= 0);

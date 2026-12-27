@@ -10,7 +10,7 @@ public class PaletteTests
     [InlineData(0xFFFFFFFFu)]
     [InlineData(0xFF000000u)]
     [InlineData(0xFFE91E63u)]
-    public void ColoursSurviveARoundTrip(uint argb)
+    public void ColorsSurviveARoundTrip(uint argb)
     {
         var (l, c, h) = Palette.ToLch(argb);
         var back = Palette.FromLch(l, c, h);

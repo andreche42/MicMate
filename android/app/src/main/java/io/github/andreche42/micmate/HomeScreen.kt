@@ -78,7 +78,7 @@ fun HomeScreen(
             }
             update?.let {
                 Spacer(Modifier.height(24.dp))
-                Card(Modifier.widthIn(max = 520.dp), MaterialTheme.colorScheme.tertiaryContainer) {
+                Card(Modifier.widthIn(max = 520.dp)) {
                     Text(stringResource(R.string.update_title, it.version), style = MaterialTheme.typography.titleMedium)
                     Text(
                         stringResource(if (it.failed) R.string.update_failed else R.string.update_detail),

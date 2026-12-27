@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="MicMate.App/MicMate.App.csproj" />
+  <Project Path="MicMate.Core/MicMate.Core.csproj" />
+  <Project Path="MicMate.Tests/MicMate.Tests.csproj" />
+</Solution>

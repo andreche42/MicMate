@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MicMate</string>
+
+    <string name="live_title">I can hear you!</string>
+    <string name="live_detail">You\'re connected to the PC. You can turn the screen off.</string>
+    <string name="muted_title">Microphone off</string>
+    <string name="muted_detail">Tap the microphone to turn it back on.</string>
+    <string name="waiting_title">Connect your PC</string>
+    <string name="waiting_detail">Plug in the USB cable and open MicMate on the PC.</string>
+    <string name="off_title">MicMate is stopped</string>
+    <string name="off_detail">Start it to use this phone as a microphone.</string>
+    <string name="permission_title">MicMate needs your microphone</string>
+    <string name="permission_detail">Your voice only goes to your PC, through the cable.</string>
+    <string name="mic_error_title">Microphone in use</string>
+    <string name="mic_error_detail">Close any other app that is using it.</string>
+
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="allow">Allow</string>
+    <string name="mute">Mute</string>
+    <string name="unmute">Unmute</string>
+
+    <string name="steps_title">First time?</string>
+    <string name="step_1">Install MicMate on your Windows PC.</string>
+    <string name="step_2">In Settings › About phone, tap “Build number” 7 times.</string>
+    <string name="step_3">Search for “USB debugging” in Settings and turn it on.</string>
+    <string name="step_4">Plug in the cable, tick “Always allow” and tap Allow.</string>
+
+    <string name="battery_title">Keep going with the screen off</string>
+    <string name="battery_detail">Some phones close apps to save battery. Exempt MicMate so your voice never cuts out.</string>
+    <string name="battery_action">Exempt MicMate</string>
+
+    <string name="channel_name">Microphone in use</string>
+</resources>

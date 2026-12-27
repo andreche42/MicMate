@@ -1,0 +1,51 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:MicMate.App"
+        x:Class="MicMate.App.MainWindow"
+        Title="MicMate" Icon="/Assets/micmate.ico"
+        Width="440" Height="760" MinWidth="380" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="24,12,24,24" Spacing="12">
+      <local:MicButton x:Name="Mic" Width="250" Height="250" HorizontalAlignment="Center" />
+
+      <TextBlock x:Name="Headline" Classes="headline" />
+      <TextBlock x:Name="Detail" Classes="body" TextAlignment="Center" Margin="12,0,12,8" />
+
+      <Button x:Name="RetryButton" Classes="filled" HorizontalAlignment="Center" Margin="0,0,0,8" />
+
+      <Border x:Name="DriverCard" Classes="card attention">
+        <StackPanel Spacing="10">
+          <TextBlock x:Name="DriverTitle" Classes="title" Text="The virtual microphone is missing" />
+          <TextBlock x:Name="DriverText" Classes="body"
+                     Text="It makes your phone show up as a microphone in Discord and games. You only install it once." />
+          <Button x:Name="DriverButton" Classes="filled" HorizontalAlignment="Left" Content="Install" />
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="StepsCard" Classes="card">
+        <StackPanel x:Name="Steps" Spacing="14" />
+      </Border>
+
+      <Border x:Name="VolumeCard" Classes="card">
+        <StackPanel Spacing="4">
+          <DockPanel>
+            <TextBlock x:Name="VolumeLabel" DockPanel.Dock="Right" Classes="body" />
+            <TextBlock Classes="title" Text="Microphone volume" />
+          </DockPanel>
+          <Slider x:Name="Volume" Classes="material" Minimum="0" Maximum="300" Value="100"
+                  AutomationProperties.Name="Microphone volume" />
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="UseCard" Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="title" Text="Use it in Discord and games" />
+          <TextBlock Classes="body">
+            In the audio settings, choose this microphone: <Run FontWeight="SemiBold" Text="CABLE Output" />
+          </TextBlock>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

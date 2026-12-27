@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:MicMate.App"
+        x:Class="MicMate.App.SetupWindow"
+        Icon="/Assets/micmate.ico"
+        Width="460" Height="720" CanResize="False"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowStartupLocation="CenterScreen">
+  <Panel>
+    <local:MicButton x:Name="Backdrop" Look="Muted" Width="620" Height="620" IsHitTestVisible="False"
+                     HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-250,0,0"
+                     ShowIcon="False" Opacity="0.55" />
+    <DockPanel Margin="28,36,28,24">
+      <TextBlock x:Name="Credits" DockPanel.Dock="Bottom" Classes="body small" Margin="0,16,0,0"
+                 Text="The origin of VB-CABLE: www.vb-cable.com. VB-CABLE is a donationware, all participations are welcome." />
+      <Button x:Name="Go" DockPanel.Dock="Bottom" Classes="filled large" HorizontalAlignment="Stretch" />
+      <StackPanel Spacing="12">
+        <local:MicButton x:Name="Mic" Look="Live" Width="230" Height="230" HorizontalAlignment="Center" IsHitTestVisible="False" />
+        <TextBlock x:Name="Headline" Classes="headline" />
+        <TextBlock x:Name="Detail" Classes="body" TextAlignment="Center" Margin="0,0,0,12" />
+        <Border x:Name="StepsCard" Classes="card">
+          <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border x:Name="Badge1" Classes="badge"><TextBlock Text="1" /></Border>
+              <TextBlock Grid.Column="1" Classes="title" Margin="14,4,0,0" Text="MicMate and USB connection" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*">
+              <Border x:Name="Badge2" Classes="badge"><TextBlock Text="2" /></Border>
+              <TextBlock Grid.Column="1" Classes="title" Margin="14,4,0,0" Text="Virtual microphone" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*">
+              <Border x:Name="Badge3" Classes="badge"><TextBlock Text="3" /></Border>
+              <TextBlock Grid.Column="1" Classes="title" Margin="14,4,0,0" Text="Desktop shortcut" />
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </DockPanel>
+  </Panel>
+</Window>

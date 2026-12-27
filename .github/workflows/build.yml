@@ -1,0 +1,128 @@
+name: Build
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MICMATE_SHOTS: ${{ github.workspace }}/shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.MICMATE_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.MICMATE_KEYSTORE_PASSWORD }}
+        if: env.KEYSTORE != ''
+        run: |
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "MICMATE_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "MICMATE_KEYSTORE_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Build and check the Android app
+        working-directory: android
+        run: |
+          ./gradlew assembleRelease lintRelease
+          cp app/build/outputs/apk/release/app-release.apk ../MicMate.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: MicMate-apk, path: MicMate.apk }
+
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          mkdir -p shots && dotnet build pc/MicMate.Tests
+      - name: Phone and PC together, screen off included
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: false
+          script: MICMATE_ADB=$ANDROID_HOME/platform-tools/adb MICMATE_APK=$PWD/MicMate.apk dotnet test pc/MicMate.Tests --no-build --filter RealPhoneTests --logger "console;verbosity=normal" || (adb logcat -d -s MicMate AndroidRuntime ActivityManager | tail -80; exit 1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-android, path: shots, if-no-files-found: ignore }
+
+  windows:
+    needs: android
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      MICMATE_SHOTS: ${{ github.workspace }}\shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - uses: actions/download-artifact@v4
+        with: { name: MicMate-apk }
+
+      - name: Test
+        run: |
+          mkdir shots
+          dotnet test pc/MicMate.Tests
+
+      - name: Build the installer
+        run: |
+          ./scripts/build-payload.ps1 -Apk MicMate.apk
+          dotnet publish pc/MicMate.App -c Release -r win-x64 -o dist/publish
+          Copy-Item dist/publish/MicMate.exe MicMateSetup.exe
+          Get-Item MicMateSetup.exe, MicMate.apk | Select-Object Name, Length
+      - uses: actions/upload-artifact@v4
+        with: { name: MicMateSetup, path: MicMateSetup.exe }
+
+      - name: Look at the installer
+        run: ./scripts/screenshot.ps1 -Exe ./MicMateSetup.exe -Out shots/windows-setup.png
+
+      - name: Install like a user would
+        run: |
+          # Nobody is here to accept Windows' question about the driver's publisher.
+          $cat = Get-ChildItem dist/payload/vbcable -Filter *.cat | Select-Object -First 1
+          $cert = (Get-AuthenticodeSignature $cat.FullName).SignerCertificate
+          Write-Host "Driver signed by: $($cert.Subject)"
+          $store = Get-Item Cert:\LocalMachine\TrustedPublisher
+          $store.Open('ReadWrite'); $store.Add($cert); $store.Close()
+          Start-Service audiosrv
+
+          $p = Start-Process ./MicMateSetup.exe --install -PassThru -Wait
+          Write-Host "Installer ended with $($p.ExitCode)"
+          Get-Content "$env:TEMP\MicMate-setup.log" -ErrorAction Ignore
+          Get-ChildItem "$env:ProgramFiles\MicMate" -Recurse | Select-Object FullName, Length | Format-Table -AutoSize
+          Get-CimInstance Win32_SoundDevice | Select-Object Name, Status
+          if ($p.ExitCode -ne 0) { throw 'Installation failed' }
+          foreach ($f in "$env:ProgramFiles\MicMate\MicMate.exe", "$env:ProgramFiles\MicMate\micmate.apk",
+                         "$env:ProgramFiles\MicMate\adb\adb.exe", "$env:PUBLIC\Desktop\MicMate.lnk") {
+              if (!(Test-Path $f)) { throw "Missing $f" }
+          }
+
+      - name: Sound reaches other programs
+        env: { MICMATE_VBCABLE: 1 }
+        run: dotnet test pc/MicMate.Tests --no-build --filter VirtualMicTests
+
+      - name: Open the installed app
+        run: ./scripts/screenshot.ps1 -Exe "$env:ProgramFiles\MicMate\MicMate.exe" -Out shots/windows-app.png
+
+      - name: Uninstall
+        run: |
+          Start-Process "$env:ProgramFiles\MicMate\MicMate.exe" --remove -Wait
+          Start-Sleep 10
+          if (Test-Path "$env:ProgramFiles\MicMate") { throw 'The folder is still there' }
+          if (Test-Path "$env:PUBLIC\Desktop\MicMate.lnk") { throw 'The shortcut is still there' }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots-windows, path: shots, if-no-files-found: ignore }

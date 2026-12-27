@@ -7,7 +7,7 @@ $ProgressPreference = 'SilentlyContinue'
 $downloads = @{
     adb    = @{ Url = 'https://dl.google.com/android/repository/platform-tools_r36.0.0-win.zip'; Sha256 = '' }
     # Shipped whole and unchanged, as VB-Audio asks: https://vb-audio.com/Services/licensing.htm
-    vbcable = @{ Url = 'https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack45.zip'; Sha256 = '' }
+    vbcable = @{ Url = 'https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack45.zip'; Sha256 = 'B950E39F01AF1D04EA623C8F6D8EB9B6EA5C477C637295FABF20631C85116BFB' }
 }
 
 $root = Split-Path $PSScriptRoot

@@ -102,7 +102,7 @@ fun WelcomeScreen(
                     3 -> setup.usbDebugging
                     else -> true
                 }
-                val next = { if (page == LAST_PAGE) onDone() else page++ }
+                val next: () -> Unit = { if (page == LAST_PAGE) onDone() else page += 1 }
                 // Skipping stays possible, but the page's own button is the one that stands out.
                 if (!ready) TextButton(next) { Text(stringResource(R.string.skip)) }
                 else Button(next) { Text(stringResource(if (page == LAST_PAGE) R.string.finish else R.string.next)) }

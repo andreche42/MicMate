@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MicMate</string>
+    <string name="app_name" translatable="false">MicMate</string>
 
     <string name="live_title">I can hear you!</string>
     <string name="live_detail">You\'re connected to the PC. You can turn the screen off.</string>
@@ -32,4 +32,7 @@
     <string name="battery_action">Exempt MicMate</string>
 
     <string name="channel_name">Microphone in use</string>
+
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_italian" translatable="false">Italiano</string>
 </resources>

@@ -55,12 +55,14 @@ class MicService : Service() {
         super.onCreate()
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, Language.wrap(this).getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW),
         )
         wakeLock = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MicMate:streaming")
         scope.launch {
-            combine(MicState.link, MicState.muted) { link, muted -> notification(link, muted) }
+            combine(MicState.link, MicState.muted, Language.observe(this@MicService)) { link, muted, _ ->
+                notification(link, muted)
+            }
                 .collect { if (server != null) manager.notify(NOTIFICATION, it) }
         }
     }
@@ -160,6 +162,7 @@ class MicService : Service() {
     }
 
     private fun notification(link: Link, muted: Boolean): Notification {
+        val texts = Language.wrap(this)
         val (title, text) = when {
             link == Link.MicError -> R.string.mic_error_title to R.string.mic_error_detail
             link != Link.Live -> R.string.waiting_title to R.string.waiting_detail
@@ -171,15 +174,15 @@ class MicService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(if (muted) R.drawable.ic_mic_off else R.drawable.ic_mic)
-            .setContentTitle(getString(title))
-            .setContentText(getString(text))
+            .setContentTitle(texts.getString(title))
+            .setContentText(texts.getString(text))
             .setContentIntent(open)
             .setOngoing(true)
             .setSilent(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .addAction(0, getString(if (muted) R.string.unmute else R.string.mute), action(ACTION_TOGGLE_MUTE))
-            .addAction(0, getString(R.string.stop), action(ACTION_STOP))
+            .addAction(0, texts.getString(if (muted) R.string.unmute else R.string.mute), action(ACTION_TOGGLE_MUTE))
+            .addAction(0, texts.getString(R.string.stop), action(ACTION_STOP))
             .build()
     }
 

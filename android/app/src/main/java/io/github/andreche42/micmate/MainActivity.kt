@@ -2,6 +2,7 @@ package io.github.andreche42.micmate
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -27,6 +28,8 @@ class MainActivity : ComponentActivity() {
         if (micAllowed) MicService.start(this)
     }
 
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Language.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -36,17 +39,23 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val link by MicState.link.collectAsStateWithLifecycle()
+            val language by Language.observe(this).collectAsStateWithLifecycle()
             val muted by MicState.muted.collectAsStateWithLifecycle()
             MicMateTheme {
                 MicMateScreen(
                     link = link,
                     muted = muted,
+                    language = language,
                     micAllowed = micAllowed,
                     batteryLimited = batteryLimited,
                     onMicClick = { if (link == Link.Live) MicState.muted.value = !muted },
                     onStart = ::start,
                     onStop = { MicService.stop(this) },
                     onFixBattery = ::askToIgnoreBattery,
+                    onLanguage = {
+                        Language.choose(this, it)
+                        recreate()
+                    },
                 )
             }
         }

@@ -15,11 +15,11 @@ jobs:
     env:
       MICMATE_SHOTS: ${{ github.workspace }}/shots
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
-      - uses: gradle/actions/setup-gradle@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/setup-dotnet@v6
         with: { dotnet-version: 10.0.x }
 
       - name: Signing key
@@ -37,7 +37,7 @@ jobs:
         run: |
           ./gradlew assembleRelease lintRelease
           cp app/build/outputs/apk/release/app-release.apk ../MicMate.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: MicMate-apk, path: MicMate.apk }
 
       - name: Allow the emulator to use KVM
@@ -54,7 +54,7 @@ jobs:
           profile: pixel_7
           disable-animations: false
           script: MICMATE_ADB=$ANDROID_HOME/platform-tools/adb MICMATE_APK=$PWD/MicMate.apk dotnet test pc/MicMate.Tests --no-build --filter RealPhoneTests --logger "console;verbosity=normal" || (adb logcat -d -s MicMate AndroidRuntime ActivityManager | tail -80; exit 1)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: shots-android, path: shots, if-no-files-found: ignore }
 
@@ -65,10 +65,10 @@ jobs:
     env:
       MICMATE_SHOTS: ${{ github.workspace }}\shots
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with: { dotnet-version: 10.0.x }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: MicMate-apk }
 
       - name: Test
@@ -82,7 +82,7 @@ jobs:
           dotnet publish pc/MicMate.App -c Release -r win-x64 -o dist/publish
           Copy-Item dist/publish/MicMate.exe MicMateSetup.exe
           Get-Item MicMateSetup.exe, MicMate.apk | Select-Object Name, Length
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: MicMateSetup, path: MicMateSetup.exe }
 
       - name: Look at the installer
@@ -123,6 +123,6 @@ jobs:
           if (Test-Path "$env:ProgramFiles\MicMate") { throw 'The folder is still there' }
           if (Test-Path "$env:PUBLIC\Desktop\MicMate.lnk") { throw 'The shortcut is still there' }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: shots-windows, path: shots, if-no-files-found: ignore }

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_title">Ti sento!</string>
+    <string name="live_detail">Sei collegato al PC. Puoi spegnere lo schermo.</string>
+    <string name="muted_title">Microfono spento</string>
+    <string name="muted_detail">Tocca il microfono per riaccenderlo.</string>
+    <string name="waiting_title">Collega il PC</string>
+    <string name="waiting_detail">Collega il cavo USB e apri MicMate sul PC.</string>
+    <string name="off_title">MicMate è fermo</string>
+    <string name="off_detail">Avvialo per usare il telefono come microfono.</string>
+    <string name="permission_title">Mi serve il microfono</string>
+    <string name="permission_detail">La tua voce arriva solo al PC, attraverso il cavo.</string>
+    <string name="mic_error_title">Microfono occupato</string>
+    <string name="mic_error_detail">Chiudi le altre app che lo stanno usando.</string>
+
+    <string name="start">Avvia</string>
+    <string name="stop">Ferma</string>
+    <string name="allow">Consenti</string>
+    <string name="mute">Spegni microfono</string>
+    <string name="unmute">Riaccendi microfono</string>
+
+    <string name="steps_title">Prima volta?</string>
+    <string name="step_1">Installa MicMate sul PC Windows.</string>
+    <string name="step_2">In Impostazioni › Info sul telefono tocca 7 volte «Numero build».</string>
+    <string name="step_3">Cerca «Debug USB» nelle Impostazioni e attivalo.</string>
+    <string name="step_4">Collega il cavo, spunta «Consenti sempre» e tocca Consenti.</string>
+
+    <string name="battery_title">Attivo a schermo spento</string>
+    <string name="battery_detail">Alcuni telefoni chiudono le app per risparmiare batteria. Escludi MicMate per non perdere la voce.</string>
+    <string name="battery_action">Escludi MicMate</string>
+
+    <string name="channel_name">Microfono in uso</string>
+</resources>

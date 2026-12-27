@@ -28,6 +28,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -49,6 +52,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -76,12 +81,14 @@ fun MicMateTheme(content: @Composable () -> Unit) {
 fun MicMateScreen(
     link: Link,
     muted: Boolean,
+    language: String?,
     micAllowed: Boolean,
     batteryLimited: Boolean,
     onMicClick: () -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
     onFixBattery: () -> Unit,
+    onLanguage: (String) -> Unit,
 ) {
     val (title, detail) = when {
         !micAllowed -> R.string.permission_title to R.string.permission_detail
@@ -101,7 +108,7 @@ fun MicMateScreen(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(16.dp))
+            LanguagePicker(language, onLanguage, Modifier.align(Alignment.End))
             MicCookie(link == Link.Live, muted, onMicClick)
             Spacer(Modifier.height(16.dp))
             Text(
@@ -128,6 +135,23 @@ fun MicMateScreen(
                 if (micAllowed && batteryLimited) BatteryCard(onFixBattery)
                 if (micAllowed && link == Link.Waiting) StepsCard()
             }
+        }
+    }
+}
+
+@Composable
+private fun LanguagePicker(language: String?, onLanguage: (String) -> Unit, modifier: Modifier) {
+    val options = listOf("en" to R.string.language_english, "it" to R.string.language_italian)
+    SingleChoiceSegmentedButtonRow(modifier) {
+        options.forEachIndexed { index, (code, name) ->
+            val spokenName = stringResource(name)
+            SegmentedButton(
+                selected = language == code,
+                onClick = { if (language != code) onLanguage(code) },
+                shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                modifier = Modifier.semantics { contentDescription = spokenName },
+                icon = {},
+            ) { Text(code.uppercase()) }
         }
     }
 }

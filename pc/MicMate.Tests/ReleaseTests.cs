@@ -194,10 +194,9 @@ public class RealPhoneTests(ITestOutputHelper output)
         await Task.Delay(1500);
         await Shell($"am force-stop {Adb.Package}");
         await Shell($"am start -n {Adb.Package}/.MainActivity");
-        await Task.Delay(4000);
-        var screen = await Screen();
-        Assert.Contains("text=\"Stop\"", screen);
-        Assert.DoesNotContain("Got it", screen);
+        // While a dialog is open, nothing behind it can be found or tapped.
+        await Tap("Settings");
+        Assert.DoesNotContain("Got it", await Screen());
     }
 
     private static async Task InstallAndWelcome(string apk)

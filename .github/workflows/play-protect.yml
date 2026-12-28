@@ -13,21 +13,22 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v6
-      - name: Get the published versions, and build one that cannot install apps
+      - name: Build the app, and the same with permission to install apps to compare
         env:
           KEYSTORE: ${{ secrets.MICMATE_KEYSTORE_BASE64 }}
           MICMATE_KEYSTORE_PASSWORD: ${{ secrets.MICMATE_KEYSTORE_PASSWORD }}
         run: |
           mkdir -p shots
-          for v in 0.1.0 0.1.1 0.1.2; do
-            curl -fsSL -o "released-$v.apk" "https://github.com/andreche42/MicMate/releases/download/v$v/MicMate.apk"
-          done
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
           export MICMATE_KEYSTORE="$RUNNER_TEMP/release.jks"
           cd android
-          sed -i '/REQUEST_INSTALL_PACKAGES\|UPDATE_PACKAGES_WITHOUT_USER_ACTION/d' app/src/main/AndroidManifest.xml
           ./gradlew assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk ../without-install.apk
+          cp app/build/outputs/apk/release/app-release.apk ../MicMate.apk
+          sed -i 's|^    <uses-permission android:name="android.permission.INTERNET" />|&<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" /><uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />|' app/src/main/AndroidManifest.xml
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../with-install.apk
+          cd .. && curl -fsSL -o released-0.1.2.apk https://github.com/andreche42/MicMate/releases/download/v0.1.2/MicMate.apk
+          sha256sum *.apk
       - name: Allow the emulator to use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -39,7 +40,7 @@ jobs:
           target: google_apis_playstore
           profile: pixel_7
           ram-size: 4096M
-          script: ./scripts/play-protect.sh released-0.1.0.apk released-0.1.2.apk without-install.apk released-0.1.1.apk
+          script: ./scripts/play-protect.sh MicMate.apk with-install.apk released-0.1.2.apk
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: shots-play-protect, path: shots, if-no-files-found: ignore }

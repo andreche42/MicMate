@@ -1,8 +1,4 @@
 ## What's new
 
-- **MicMate stays in the background.** Closing the window on the PC no longer stops the microphone. MicMate waits next to the Windows clock: click its icon to open it, or right-click to mute or quit.
-- **Your voice stays out of your stream.** When you shared your screen with sound, for example on Discord, your voice could also end up in the stream's audio, so people still heard you after you muted yourself. MicMate now sends it only to the virtual microphone.
-- **Hear yourself** plays your voice on the PC on purpose, so a stream still picks it up. The setting now says so.
-- **News after each update.** Both apps now show you what changed, like this.
-
-While MicMate is connected, other programs can't play sound into **CABLE Input**, the virtual microphone's input.
+- **The Android app no longer installs its own updates.** Google Play Protect could block version 0.1.2 as harmful, so MicMate no longer asks for permission to install apps.
+- **Phone updates come through the cable.** When the PC app is up to date, it updates the phone by itself. The phone also tells you when there's a new version, with a button to download it.

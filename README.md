@@ -52,7 +52,7 @@ Plug in the USB cable and talk. It works in Discord, in games, and in any other 
 - 🎙️ **Mute from either side.** Click the microphone on the PC, or tap it on the phone.
 - 🎛️ **All the basics.** Choose the microphone, set the volume up to 300%, reduce noise, cancel echo. Change them on the phone or on the PC.
 - 🎧 **Hear yourself.** Play your voice back on the PC to check how you sound.
-- 🔄 **Automatic updates.** Both apps download new versions from GitHub and tell you when they're ready, then what's new in them. You can turn this off.
+- 🔄 **Automatic updates.** The PC app downloads new versions from GitHub and updates the phone through the cable. Both apps tell you what's new. You can turn this off.
 - 🎨 **Material You.** The phone app takes its colors from your wallpaper, and the PC app matches the phone.
 - 🌍 **English and Italian**, which you can switch at any time in both apps.
 - 🔒 **Private.** Your voice only travels through the cable. The apps use the internet for one thing: checking GitHub for updates.

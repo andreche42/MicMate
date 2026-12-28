@@ -17,6 +17,15 @@ public class ReleaseTests
         Assert.Contains($"versionName = \"{typeof(App.App).Assembly.GetName().Version!.ToString(3)}\"", gradle);
     }
 
+    /// <summary>Play Protect blocked 0.1.2, which had both, as harmful. See play-protect.yml.</summary>
+    [Fact]
+    public void ThePhoneAppCannotInstallApps()
+    {
+        var manifest = File.ReadAllText(Path.Combine(RepoRoot(), "android", "app", "src", "main", "AndroidManifest.xml"));
+        Assert.DoesNotContain("INSTALL_PACKAGES", manifest);
+        Assert.DoesNotContain("UPDATE_PACKAGES_WITHOUT_USER_ACTION", manifest);
+    }
+
     private static string RepoRoot([CallerFilePath] string here = "") =>
         Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, "..", ".."));
 }
@@ -139,24 +148,23 @@ public class RealPhoneTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// An old build, signed like the real ones, finds the latest release on GitHub and replaces itself.
+    /// An old build finds the latest release on GitHub and offers to download it.
     /// Runs only when MICMATE_OLD_APK points to that build.
     /// </summary>
     [Fact]
-    public async Task ThePhoneUpdatesItselfFromGitHub()
+    public async Task ThePhoneFindsUpdatesOnGitHub()
     {
         if (AdbPath is null || Environment.GetEnvironmentVariable("MICMATE_OLD_APK") is not { } old) return;
         await InstallAndWelcome(old);
-        await Shell($"appops set {Adb.Package} REQUEST_INSTALL_PACKAGES allow");
 
         // The app looks for updates whenever it is opened, so after a failed look it is opened again.
-        for (int i = 0, failures = 0; i < 30 && !(await Screen()).Contains("text=\"Update now\""); i++)
+        for (int i = 0, failures = 0; i < 30 && !(await Screen()).Contains("text=\"Download\""); i++)
         {
             await Task.Delay(1500);
             var log = await Shell("logcat -d -s MicMateUpdate");
             if (Regex.IsMatch(log, "GitHub answered (403|429)"))
             {
-                output.WriteLine("Self-update not tried: GitHub limits the requests from this address.");
+                output.WriteLine("Update check not tried: GitHub limits the requests from this address.");
                 return;
             }
             if (Regex.Count(log, "No update check now") <= failures) continue;
@@ -166,19 +174,8 @@ public class RealPhoneTests(ITestOutputHelper output)
             await Task.Delay(2000);
             await Shell($"am start -n {Adb.Package}/.MainActivity");
         }
-        await Tap("Update now", "android-update");
-
-        for (var i = 0; i < 40; i++)
-        {
-            await Task.Delay(1500);
-            var package = await Shell($"dumpsys package {Adb.Package}");
-            if (Regex.Match(package, @"versionName=(\S+)").Groups[1].Value is not ("0.0.1" or "")) return;
-            // Android asks to confirm when the app was not installed by itself.
-            var screen = await Screen();
-            if (screen.Contains("text=\"Update\"")) await Tap("Update", "android-update-confirm");
-        }
-        await Screenshot("android-stuck");
-        Assert.Fail("The app is still the old version.");
+        Assert.Contains("text=\"Download\"", await Screen());
+        await Screenshot("android-update");
     }
 
     /// <summary>Runs only when MICMATE_NEWS_APK points to an older build with the same signature.</summary>

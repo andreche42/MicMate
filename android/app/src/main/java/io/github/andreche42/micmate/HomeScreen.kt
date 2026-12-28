@@ -37,7 +37,7 @@ fun HomeScreen(
 ) {
     val link by MicState.link.collectAsStateWithLifecycle()
     val muted by MicState.muted.collectAsStateWithLifecycle()
-    val update by Updater.ready.collectAsStateWithLifecycle()
+    val update by Updater.available.collectAsStateWithLifecycle()
     val (title, detail) = when {
         !setup.micAllowed -> R.string.permission_title to R.string.permission_detail
         link == Link.Off -> R.string.off_title to R.string.off_detail
@@ -79,12 +79,9 @@ fun HomeScreen(
             update?.let {
                 Spacer(Modifier.height(24.dp))
                 Card(Modifier.widthIn(max = 520.dp)) {
-                    Text(stringResource(R.string.update_title, it.version), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        stringResource(if (it.failed) R.string.update_failed else R.string.update_detail),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Button(onUpdate) { Text(stringResource(R.string.update_now)) }
+                    Text(stringResource(R.string.update_title, it), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.update_detail), style = MaterialTheme.typography.bodyMedium)
+                    Button(onUpdate) { Text(stringResource(R.string.update_download)) }
                 }
             }
             if (link == Link.Waiting && !setup.usbDebugging) {

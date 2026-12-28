@@ -13,7 +13,7 @@ namespace MicMate.App;
 public class App : Application
 {
     // Bump together with versionCode in android/app/build.gradle.kts.
-    public const int ApkVersion = 3;
+    public const int ApkVersion = 4;
 
     public static string Version { get; } = typeof(App).Assembly.GetName().Version!.ToString(3);
 

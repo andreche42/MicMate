@@ -139,7 +139,7 @@ public sealed class PhoneSession(
         else if (Stage == Stage.WaitingForApp &&
                  await adb.InstalledVersionAsync(phone.Serial, ct) is { } version && version != _launchedVersion)
         {
-            // The app has just updated itself, which closed it. Android won't let it reopen alone.
+            // The app has just been updated on the phone, which closed it. Android won't let it reopen alone.
             _launchedVersion = version;
             await adb.LaunchAsync(phone.Serial, ct);
         }
@@ -150,7 +150,7 @@ public sealed class PhoneSession(
 
     private async Task<bool> PrepareAsync(string serial, CancellationToken ct)
     {
-        // A phone that is already newer is left alone: it can update itself, and older never replaces newer.
+        // A phone that is already newer is left alone: older never replaces newer.
         _launchedVersion = await adb.InstalledVersionAsync(serial, ct);
         if (_launchedVersion is not { } version || version < apkVersion)
         {

@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
                         onStart = ::start,
                         onStop = { MicService.stop(this) },
                         onSettings = { settings = true },
-                        onUpdate = { Updater.install(this) },
+                        onUpdate = { open(Intent.ACTION_VIEW, Updater.DOWNLOAD) },
                     )
                 }
                 if (news) {

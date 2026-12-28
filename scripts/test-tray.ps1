@@ -20,7 +20,7 @@ function Find-OnScreen($name, [string[]]$types, $processId, $seconds = 15) {
         }
         foreach ($window in $windows) {
             foreach ($item in $window.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)) {
-                if ($item.Current.Name -like $name -and !$item.Current.BoundingRectangle.IsEmpty) { return $item }
+                if ($item.Current.Name -like $name -and !$item.Current.IsOffscreen -and !$item.Current.BoundingRectangle.IsEmpty) { return $item }
             }
         }
         Start-Sleep 1
@@ -36,17 +36,27 @@ function Click($item, [switch]$right) {
     [Native.User]::mouse_event($up, 0, 0, 0, [UIntPtr]::Zero)
 }
 
-# Windows 11 puts new icons behind the small arrow.
+# Windows 11 puts new icons behind the small arrow, which opens and closes a flyout.
 function Find-TrayIcon {
     $taskbar, $flyout = 'Shell_TrayWnd', 'TopLevelWindowForOverflowXamlIsland'
-    $icon = Find-OnScreen '*MicMate:*' $taskbar -seconds 2
-    if (!$icon) {
+    for ($i = 0; $i -lt 4; $i++) {
+        $icon = Find-OnScreen '*MicMate:*' $taskbar, $flyout -seconds 2
+        if ($icon) { break }
         $arrow = Find-OnScreen '*hidden icons*' $taskbar
-        if ($arrow) { Click $arrow; Start-Sleep 1; $icon = Find-OnScreen '*MicMate:*' $flyout }
+        if ($arrow) { Click $arrow; Start-Sleep 2 }
     }
     Save-Screen 'windows-tray'
     if (!$icon) { throw 'MicMate has no icon next to the clock' }
     return $icon
+}
+
+function Quit-FromTray($process) {
+    Click (Find-TrayIcon) -right
+    $quit = Find-OnScreen 'Quit' -processId $process.Id
+    Save-Screen 'windows-tray-menu'
+    if (!$quit) { throw 'The icon has no menu' }
+    Click $quit
+    if (!$process.WaitForExit(10000)) { $process.Kill(); throw 'Quit did not end MicMate' }
 }
 
 function Save-Screen($name) {
@@ -89,8 +99,8 @@ $second = Start-Process $Exe -PassThru
 if (!$second.WaitForExit(20000)) { $second.Kill(); throw 'A second MicMate stayed open' }
 Wait-Window $app $true 'Opening MicMate again did not bring the window back'
 Write-Host 'Closing hides the window, opening again brings it back.'
-$app.Kill()
-$app.WaitForExit()
+Quit-FromTray $app
+Write-Host 'Quit ends it.'
 
 # How Windows opens it after signing in.
 $app = Start-Process $Exe --minimized -PassThru
@@ -101,10 +111,4 @@ if (!$second.WaitForExit(20000)) { $second.Kill(); throw 'A second MicMate staye
 Start-Sleep 2
 Wait-Window $app $false 'A second start in the background opened the window'
 Write-Host 'It starts in the tray.'
-Click (Find-TrayIcon) -right
-$quit = Find-OnScreen 'Quit' -processId $app.Id
-Save-Screen 'windows-tray-menu'
-if (!$quit) { throw 'The icon has no menu' }
-Click $quit
-if (!$app.WaitForExit(10000)) { $app.Kill(); throw 'Quit did not end MicMate' }
-Write-Host 'Quit ends it.'
+Quit-FromTray $app

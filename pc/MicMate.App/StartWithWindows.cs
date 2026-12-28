@@ -7,7 +7,6 @@ namespace MicMate.App;
 [SupportedOSPlatform("windows")]
 public static class StartWithWindows
 {
-    public const string MinimizedArgument = "--minimized";
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string Name = "MicMate";
 
@@ -21,7 +20,7 @@ public static class StartWithWindows
         set
         {
             using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-            if (value) key.SetValue(Name, $"\"{Environment.ProcessPath}\" {MinimizedArgument}");
+            if (value) key.SetValue(Name, $"\"{Environment.ProcessPath}\" {SingleCopy.BackgroundArgument}");
             else key.DeleteValue(Name, throwOnMissingValue: false);
         }
     }

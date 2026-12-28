@@ -126,7 +126,7 @@ public partial class SettingsPage : UserControl
         Hear.IsChecked = _settings.HearYourself;
 
         StartupTitle.Text = T("Start with Windows", "Avvia con Windows");
-        StartupText.Text = T("Opens minimized, ready for the cable.", "Si apre ridotto a icona, pronto per il cavo.");
+        StartupText.Text = T("Starts in the background, ready for the cable.", "Parte in background, pronto per il cavo.");
         Startup.IsChecked = OperatingSystem.IsWindows() && StartWithWindows.IsOn;
 
         UpdatesTitle.Text = T("Automatic updates", "Aggiornamenti automatici");
@@ -135,7 +135,7 @@ public partial class SettingsPage : UserControl
         Updates.IsChecked = _settings.AutoUpdate;
 
         LanguageTitle.Text = T("Language", "Lingua");
-        About.Text = $"MicMate {typeof(App).Assembly.GetName().Version!.ToString(3)} · AGPL-3.0\ngithub.com/andreche42/MicMate";
+        About.Text = $"MicMate {App.Version} · AGPL-3.0\ngithub.com/andreche42/MicMate";
         _filling = false;
     }
 

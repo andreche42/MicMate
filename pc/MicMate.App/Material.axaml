@@ -41,6 +41,22 @@
   <Style Selector="Border.card.attention TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource OnTertiaryContainer}" />
   </Style>
+  <Style Selector="Border.dialog">
+    <Setter Property="Background" Value="{DynamicResource SurfaceContainerHighest}" />
+    <Setter Property="CornerRadius" Value="28" />
+    <Setter Property="Padding" Value="24" />
+    <Setter Property="Margin" Value="24" />
+    <Setter Property="MaxWidth" Value="480" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.bullet">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Margin" Value="0,7,12,0" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Background" Value="{DynamicResource Primary}" />
+  </Style>
   <Style Selector="Border.badge">
     <Setter Property="Width" Value="28" />
     <Setter Property="Height" Value="28" />

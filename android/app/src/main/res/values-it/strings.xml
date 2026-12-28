@@ -54,6 +54,8 @@
     <string name="update_detail">MicMate si chiude mentre si aggiorna. Se non torna da solo, riaprilo.</string>
     <string name="update_failed">Aggiornamento non riuscito. Riprova.</string>
     <string name="update_now">Aggiorna ora</string>
+    <string name="news_title">Novità di MicMate %1$s</string>
+    <string name="news_done">Ho capito</string>
     <string name="language">Lingua</string>
 
     <string name="next">Avanti</string>

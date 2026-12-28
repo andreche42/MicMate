@@ -62,6 +62,7 @@ public partial class MainWindow : Window
         GitHubButton.Click += async (_, _) => await Launcher.LaunchUriAsync(new Uri(ReleasePage));
         UpdateButton.Click += (_, _) => InstallUpdate();
         if (!settings.Welcomed) Welcome();
+        else if (settings.NewsSeen != App.Version) ShowNews();
         SettingsPage.Attach(session, settings);
         SettingsPage.Closed += () => ShowSettings(false);
         SettingsButton.Click += (_, _) => ShowSettings(true);
@@ -82,7 +83,17 @@ public partial class MainWindow : Window
         _session.PhoneSettingsChanged += () => Dispatcher.UIThread.Post(ShowVolume);
         PropertyChanged += (_, e) =>
         {
-            if (e.Property == WindowStateProperty) Mic.Paused = WindowState == WindowState.Minimized;
+            if (e.Property == WindowStateProperty || e.Property == IsVisibleProperty) PauseMic();
+        };
+        // Coming back from the tray, the window stays where the user had left it.
+        Opened += (_, _) => WindowStartupLocation = WindowStartupLocation.Manual;
+        Closing += (_, e) =>
+        {
+            // Only the user's own click on the X: Windows shutting down must not be held up.
+            if (e.IsProgrammatic || e.CloseReason != WindowCloseReason.WindowClosing) return;
+            e.Cancel = true;
+            if (settings.KnowsTray) Hide();
+            else ExplainTray();
         };
 
         _session.StageChanged += _ => Dispatcher.UIThread.Post(Refresh);
@@ -109,11 +120,62 @@ public partial class MainWindow : Window
         Refresh();
     }
 
+    /// <summary>The version that <see cref="InstallUpdate"/> would install, if there is one.</summary>
+    public Version? ReadyUpdate => _update?.Version;
+
+    /// <summary>Asks the program to end, which closing the window doesn't do.</summary>
+    public event Action? QuitRequested;
+
+    /// <summary>Brings the window back from the tray, or in front of the others.</summary>
+    public void ShowUp()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    private void ShowNews() => Dialog.Open(
+        T($"What's new in MicMate {App.Version}", $"Novità di MicMate {App.Version}"),
+        News.Read(_settings.Italian),
+        T("Got it", "Ho capito"), () =>
+        {
+            _settings.NewsSeen = App.Version;
+            _settings.Save();
+        });
+
+    private void ExplainTray()
+    {
+        void Learned()
+        {
+            _settings.KnowsTray = true;
+            _settings.Save();
+        }
+
+        Dialog.Open(
+            T("MicMate keeps working", "MicMate resta attivo"),
+            [
+                new(T("When you close the window, MicMate stays in the background and your microphone keeps working.",
+                    "Quando chiudi la finestra, MicMate resta in background e il microfono continua a funzionare.")),
+                new(T("Its icon is next to the Windows clock, sometimes behind the small arrow. Click it to open MicMate, or right-click to quit.",
+                    "L'icona è vicino all'orologio di Windows, a volte dietro la freccetta. Cliccala per aprire MicMate, o usa il tasto destro per uscire.")),
+            ],
+            T("Got it", "Ho capito"), () =>
+            {
+                Learned();
+                Hide();
+            },
+            T("Quit", "Esci"), () =>
+            {
+                Learned();
+                QuitRequested?.Invoke();
+            });
+    }
+
     /// <summary>Hands over to the new version's installer, which opens MicMate again when it is done.</summary>
-    private void InstallUpdate()
+    public void InstallUpdate()
     {
         Process.Start(new ProcessStartInfo(_update!.Value.Path, SetupWindow.UpdateArgument) { UseShellExecute = true })?.Dispose();
-        Close();
+        QuitRequested?.Invoke();
     }
 
     private void Welcome()
@@ -124,6 +186,7 @@ public partial class MainWindow : Window
         WelcomePage.Finished += () =>
         {
             _settings.Welcomed = true;
+            _settings.NewsSeen = App.Version; // all of it is new to a new user
             _settings.Save();
             WelcomePage.IsVisible = false;
             Home.IsVisible = true;
@@ -134,10 +197,13 @@ public partial class MainWindow : Window
     {
         SettingsPage.IsVisible = show;
         Home.IsVisible = !show;
-        Mic.Paused = show;
+        PauseMic();
         if (show) SettingsPage.Refresh();
         else _settings.Save();
     }
+
+    /// <summary>Nothing needs to move while nobody can see it.</summary>
+    private void PauseMic() => Mic.Paused = !IsVisible || WindowState == WindowState.Minimized || SettingsPage.IsVisible;
 
     public void Refresh()
     {

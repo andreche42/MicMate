@@ -18,6 +18,8 @@
   <ItemGroup>
     <!-- Made by the release build (scripts/build-payload.ps1). With it, this program is also its own installer. -->
     <EmbeddedResource Include="payload.zip" LogicalName="payload.zip" Condition="Exists('payload.zip')" />
+    <EmbeddedResource Include="../../news/en.md" LogicalName="news.en.md" />
+    <EmbeddedResource Include="../../news/it.md" LogicalName="news.it.md" />
     <AvaloniaResource Include="Assets/micmate.ico" />
     <PackageReference Include="Avalonia" Version="11.3.24" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />

@@ -44,6 +44,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // What's new, shared with the Windows app.
+    sourceSets["main"].assets.srcDir("../../news")
     buildFeatures.compose = true
     lint.warningsAsErrors = false
 }

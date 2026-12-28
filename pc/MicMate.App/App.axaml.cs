@@ -5,6 +5,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using MicMate.Core;
 
 namespace MicMate.App;
@@ -13,6 +14,8 @@ public class App : Application
 {
     // Bump together with versionCode in android/app/build.gradle.kts.
     public const int ApkVersion = 3;
+
+    public static string Version { get; } = typeof(App).Assembly.GetName().Version!.ToString(3);
 
     private static readonly (string Stock, string Role)[] DropDownColors =
     [
@@ -64,11 +67,20 @@ public class App : Application
         var run = Task.Run(() => session.RunAsync(stop.Token));
 
         var window = new MainWindow(session, settings);
-        desktop.MainWindow = window;
-        if (desktop.Args?.Contains("--minimized") == true) window.WindowState = WindowState.Minimized;
+        var tray = new Tray(session, settings, window, () => desktop.Shutdown());
+        window.QuitRequested += () => desktop.Shutdown();
+        // Without a window on screen MicMate goes on working, until the user quits from the tray.
+        desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        if (desktop.Args?.Contains(SingleCopy.BackgroundArgument) != true) desktop.MainWindow = window;
+        var listener = OperatingSystem.IsWindows()
+            ? SingleCopy.WhenOpenedAgain(() => Dispatcher.UIThread.Post(window.ShowUp))
+            : null;
         if (Installer.IsInstalled) _ = KeepUpToDateAsync(window, settings, stop.Token);
         desktop.Exit += (_, _) =>
         {
+            listener?.Dispose();
+            tray.Dispose();
+            settings.Save();
             stop.Cancel();
             run.Wait(TimeSpan.FromSeconds(2));
             adb.Dispose();

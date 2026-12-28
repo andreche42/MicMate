@@ -174,6 +174,98 @@ public class WindowTests
         window.Close();
     }
 
+    [AvaloniaTheory]
+    [InlineData(false, "What's new in MicMate ")]
+    [InlineData(true, "Novità di MicMate ")]
+    public async Task AnUpdateShowsItsNewsOnce(bool italian, string title)
+    {
+        // What 0.1.1 leaves behind: a user who has been welcomed, and no word about news.
+        var path = Path.Combine(Path.GetTempPath(), $"micmate-{Guid.NewGuid():N}", "settings.json");
+        var window = Open();
+        var dialog = window.FindControl<Dialog>("Dialog")!;
+        Assert.True(dialog.IsVisible);
+        Assert.Equal(title + App.App.Version, dialog.FindControl<TextBlock>("Heading")!.Text);
+        Assert.Equal(News.Read(italian).Count, dialog.FindControl<StackPanel>("Body")!.Children.Count);
+        await Task.Delay(300);
+        Shoot(window, italian ? "NewsItalian" : "News");
+        Click(window, dialog.FindControl<Button>("First")!);
+        Assert.False(dialog.IsVisible);
+        window.Close();
+
+        window = Open();
+        Assert.False(window.FindControl<Dialog>("Dialog")!.IsVisible);
+        window.Close();
+
+        MainWindow Open()
+        {
+            var session = new PhoneSession(new StuckAdb(Phone.None, InstallResult.Ok), "", 1, () => []);
+            var opened = new MainWindow(session, new Settings(path) { Italian = italian, Welcomed = true });
+            opened.Show();
+            return opened;
+        }
+    }
+
+    [Fact]
+    public void TheNewsSayTheSameInBothLanguages()
+    {
+        var english = News.Read(italian: false);
+        Assert.Contains(english, p => p.Bullet);
+        Assert.Equal(english.Select(Shape), News.Read(italian: true).Select(Shape));
+
+        static (bool, int) Shape(Paragraph paragraph) => (paragraph.Bullet, paragraph.Text.Split("**").Length);
+    }
+
+    [AvaloniaFact]
+    public async Task ClosingTheWindowLeavesMicMateInTheTray()
+    {
+        using var phone = new FakePhone { Version = 1 };
+        using var stop = new CancellationTokenSource();
+        var session = new PhoneSession(phone, "", 1, () => []);
+        var settings = English();
+        var window = new MainWindow(session, settings);
+        var quits = 0;
+        window.QuitRequested += () => quits++;
+        using var tray = new Tray(session, settings, window, () => quits++);
+        Assert.Equal("MicMate: no phone connected", tray.ToolTip);
+        window.Show();
+        var run = Task.Run(() => session.RunAsync(stop.Token));
+        await Until(() => tray.ToolTip == "MicMate: microphone on");
+
+        // The first time, it says where MicMate goes.
+        var dialog = window.FindControl<Dialog>("Dialog")!;
+        PressX(window);
+        Assert.True(window.IsVisible);
+        Assert.True(dialog.IsVisible);
+        await Task.Delay(300);
+        Shoot(window, "TrayExplained");
+        Click(window, dialog.FindControl<Button>("First")!);
+        Assert.False(window.IsVisible);
+        Assert.Equal(Stage.Connected, session.Stage);
+
+        var items = tray.Menu.Items.OfType<NativeMenuItem>().Where(i => i is not NativeMenuItemSeparator).ToList();
+        Assert.Equal(["Open MicMate", "Turn microphone off", "Quit"], items.Where(i => i.IsVisible).Select(i => i.Header));
+        Press(items[1]);
+        await Until(() => tray.ToolTip == "MicMate: microphone off");
+        window.OfferUpdate(new Version(9, 8, 7), "setup.exe");
+        await Until(() => items[2].IsVisible);
+        Assert.Equal("Update to 9.8.7", items[2].Header);
+
+        // From then on, the X just hides the window.
+        Press(items[0]);
+        Assert.True(window.IsVisible);
+        PressX(window);
+        Assert.False(window.IsVisible);
+        Assert.Equal(0, quits);
+        Press(items[3]);
+        Assert.Equal(1, quits);
+
+        await stop.CancelAsync();
+        await run;
+        window.Close();
+
+        static void Press(NativeMenuItem item) => ((INativeMenuItemExporterEventsImplBridge)item).RaiseClicked();
+    }
+
     [AvaloniaFact]
     public async Task LanguageCanBeChangedAndIsRemembered()
     {
@@ -193,7 +285,10 @@ public class WindowTests
     }
 
     private static Settings English() =>
-        new(Path.Combine(Path.GetTempPath(), $"micmate-{Guid.NewGuid():N}", "settings.json")) { Italian = false, Welcomed = true };
+        new(Path.Combine(Path.GetTempPath(), $"micmate-{Guid.NewGuid():N}", "settings.json")) 
+        {
+            Italian = false, Welcomed = true, NewsSeen = App.App.Version,
+        };
 
     private static void Click(Window window, Control control, double? x = null)
     {
@@ -201,6 +296,14 @@ public class WindowTests
             new Point(x ?? control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
         window.MouseDown(spot, Avalonia.Input.MouseButton.Left);
         window.MouseUp(spot, Avalonia.Input.MouseButton.Left);
+    }
+
+    /// <summary>What Windows does when the user clicks the X. Avalonia has no public way to pretend it.</summary>
+    private static void PressX(Window window)
+    {
+        var windows = typeof(Window).Assembly.GetType("Avalonia.Platform.IWindowImpl")!;
+        var closing = (Func<WindowCloseReason, bool>)windows.GetProperty("Closing")!.GetValue(window.PlatformImpl)!;
+        Assert.True(closing(WindowCloseReason.WindowClosing), "The window would close for good");
     }
 
     private static async Task Until(Func<bool> condition)

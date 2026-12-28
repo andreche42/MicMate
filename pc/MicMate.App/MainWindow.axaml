@@ -71,5 +71,6 @@
   </ScrollViewer>
   <local:WelcomePage x:Name="WelcomePage" IsVisible="False" />
   <local:SettingsPage x:Name="SettingsPage" IsVisible="False" />
+  <local:Dialog x:Name="Dialog" IsVisible="False" />
   </Panel>
 </Window>

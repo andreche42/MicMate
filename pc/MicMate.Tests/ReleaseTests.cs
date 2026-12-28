@@ -43,6 +43,7 @@ public class RealPhoneTests(ITestOutputHelper output)
     public async Task StreamsWithTheScreenOffAndRecovers()
     {
         if (AdbPath is null || Apk is null) return;
+        await Run("uninstall", Adb.Package); // another test may have left it there
         await Shell("svc power stayon false");
         var sink = new CountingSink();
         using var adb = new Adb(AdbPath);
@@ -145,15 +146,8 @@ public class RealPhoneTests(ITestOutputHelper output)
     public async Task ThePhoneUpdatesItselfFromGitHub()
     {
         if (AdbPath is null || Environment.GetEnvironmentVariable("MICMATE_OLD_APK") is not { } old) return;
-        await Run("uninstall", Adb.Package);
-        Assert.Contains("Success", await Run("install", old));
-        await Shell($"pm grant {Adb.Package} android.permission.RECORD_AUDIO");
-        await Shell($"pm grant {Adb.Package} android.permission.POST_NOTIFICATIONS");
-        await Shell($"dumpsys deviceidle whitelist +{Adb.Package}");
+        await InstallAndWelcome(old);
         await Shell($"appops set {Adb.Package} REQUEST_INSTALL_PACKAGES allow");
-        await Shell($"am start -n {Adb.Package}/.MainActivity");
-        for (var page = 0; page < 3; page++) await Tap("Next");
-        await Tap("Get started");
 
         // The app looks for updates whenever it is opened, so after a failed look it is opened again.
         for (int i = 0, failures = 0; i < 30 && !(await Screen()).Contains("text=\"Update now\""); i++)
@@ -185,6 +179,37 @@ public class RealPhoneTests(ITestOutputHelper output)
         }
         await Screenshot("android-stuck");
         Assert.Fail("The app is still the old version.");
+    }
+
+    /// <summary>Runs only when MICMATE_NEWS_APK points to an older build with the same signature.</summary>
+    [Fact]
+    public async Task AnUpdateShowsItsNewsOnce()
+    {
+        if (AdbPath is null || Apk is null || Environment.GetEnvironmentVariable("MICMATE_NEWS_APK") is not { } old) return;
+        await InstallAndWelcome(old);
+        Assert.DoesNotContain("Got it", await Screen());
+        Assert.Contains("Success", await Run("install", "-r", Apk));
+        await Shell($"am start -n {Adb.Package}/.MainActivity");
+        await Tap("Got it", "android-news");
+        await Task.Delay(1500);
+        await Shell($"am force-stop {Adb.Package}");
+        await Shell($"am start -n {Adb.Package}/.MainActivity");
+        await Task.Delay(4000);
+        var screen = await Screen();
+        Assert.Contains("text=\"Stop\"", screen);
+        Assert.DoesNotContain("Got it", screen);
+    }
+
+    private static async Task InstallAndWelcome(string apk)
+    {
+        await Run("uninstall", Adb.Package);
+        Assert.Contains("Success", await Run("install", apk));
+        await Shell($"pm grant {Adb.Package} android.permission.RECORD_AUDIO");
+        await Shell($"pm grant {Adb.Package} android.permission.POST_NOTIFICATIONS");
+        await Shell($"dumpsys deviceidle whitelist +{Adb.Package}");
+        await Shell($"am start -n {Adb.Package}/.MainActivity");
+        for (var page = 0; page < 3; page++) await Tap("Next");
+        await Tap("Get started");
     }
 
     private static async Task Until(Func<bool> condition, int seconds)

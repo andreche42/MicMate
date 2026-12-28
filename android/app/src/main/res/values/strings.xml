@@ -56,6 +56,8 @@
     <string name="update_detail">MicMate closes while it updates. If it doesn\'t come back, open it again.</string>
     <string name="update_failed">The update couldn\'t be installed. Try again.</string>
     <string name="update_now">Update now</string>
+    <string name="news_title">What\'s new in MicMate %1$s</string>
+    <string name="news_done">Got it</string>
     <string name="language">Language</string>
 
     <string name="next">Next</string>

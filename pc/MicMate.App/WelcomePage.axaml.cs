@@ -67,7 +67,7 @@ public partial class WelcomePage : UserControl
         };
         MicLabel.Text = T("The microphone to choose", "Il microfono da scegliere");
         StartupTitle.Text = T("Start with Windows", "Avvia con Windows");
-        StartupText.Text = T("Opens minimized, ready for the cable.", "Si apre ridotto a icona, pronto per il cavo.");
+        StartupText.Text = T("Starts in the background, ready for the cable.", "Parte in background, pronto per il cavo.");
         Back.Content = T("Back", "Indietro");
         Next.Content = _page == LastPage ? T("Connect your phone", "Collega il telefono") : T("Next", "Avanti");
 

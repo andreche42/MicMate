@@ -69,7 +69,7 @@ jobs:
           profile: pixel_7
           ram-size: 4096M
           disable-animations: false
-          script: MICMATE_ADB=$ANDROID_HOME/platform-tools/adb MICMATE_APK=$PWD/MicMate.apk dotnet test pc/MicMate.Tests --no-build --filter RealPhoneTests --logger "console;verbosity=detailed" || (adb logcat -d -s MicMate MicMateUpdate AndroidRuntime:E ActivityManager:W | tail -80; exit 1)
+          script: MICMATE_ADB=$ANDROID_HOME/platform-tools/adb MICMATE_APK=$PWD/MicMate.apk MICMATE_NEWS_APK=$PWD/old.apk dotnet test pc/MicMate.Tests --no-build --filter RealPhoneTests --logger "console;verbosity=detailed" || (adb logcat -d -s MicMate MicMateUpdate AndroidRuntime:E ActivityManager:W | tail -80; exit 1)
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: shots-android, path: shots, if-no-files-found: ignore }
@@ -139,7 +139,7 @@ jobs:
           dotnet test pc/MicMate.Tests --no-build --filter VirtualMicTests --logger "console;verbosity=detailed"
 
       - name: Open the installed app
-        run: ./scripts/screenshot.ps1 -Exe "$env:ProgramFiles\MicMate\MicMate.exe" -Out shots/windows-app.png
+        run: ./scripts/test-tray.ps1 -Exe "$env:ProgramFiles\MicMate\MicMate.exe" -Shots shots
 
       - name: Uninstall
         run: |
@@ -169,5 +169,6 @@ jobs:
         with: { path: files, merge-multiple: true, pattern: MicMate* }
       - run: |
           version=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' pc/Directory.Build.props)
+          (cat news/en.md; echo; cat docs/release-notes.md) > notes.md
           gh release create "v$version" files/MicMateSetup.exe files/MicMate.apk --draft \
-            --target "$GITHUB_SHA" --title "MicMate $version" --notes-file docs/release-notes.md
+            --target "$GITHUB_SHA" --title "MicMate $version" --notes-file notes.md

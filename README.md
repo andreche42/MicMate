@@ -47,11 +47,12 @@ Plug in the USB cable and talk. It works in Discord, in games, and in any other 
 - 📦 **One installer for everything.** MicMate, USB support and the virtual microphone driver, all at once.
 - 📲 **Sets up your phone for you.** The PC installs the Android app over the cable and opens it.
 - 🌙 **Works with the screen off.** Lock the phone, put it down and keep talking.
+- 🪟 **Stays out of the way.** Close the window and MicMate keeps working in the background, from its icon next to the Windows clock.
 - 🔁 **Reconnects by itself.** Unplug the cable, plug it back in, and you're live again.
 - 🎙️ **Mute from either side.** Click the microphone on the PC, or tap it on the phone.
 - 🎛️ **All the basics.** Choose the microphone, set the volume up to 300%, reduce noise, cancel echo. Change them on the phone or on the PC.
 - 🎧 **Hear yourself.** Play your voice back on the PC to check how you sound.
-- 🔄 **Automatic updates.** Both apps download new versions from GitHub and tell you when they're ready. You can turn this off.
+- 🔄 **Automatic updates.** Both apps download new versions from GitHub and tell you when they're ready, then what's new in them. You can turn this off.
 - 🎨 **Material You.** The phone app takes its colors from your wallpaper, and the PC app matches the phone.
 - 🌍 **English and Italian**, which you can switch at any time in both apps.
 - 🔒 **Private.** Your voice only travels through the cable. The apps use the internet for one thing: checking GitHub for updates.
@@ -67,7 +68,7 @@ Plug in the USB cable and talk. It works in Discord, in games, and in any other 
 4. MicMate installs and opens itself on the phone. Allow the microphone, and you're live.
 5. In Discord, or in your game's audio settings, choose **CABLE Output** as the microphone.
 
-From then on, just open MicMate on the PC and plug in the cable.
+From then on, just open MicMate on the PC and plug in the cable. Closing the window leaves it running: to stop it, right-click its icon next to the clock and choose **Quit**.
 
 <details>
 <summary><b>Prefer to install the Android app yourself?</b></summary>

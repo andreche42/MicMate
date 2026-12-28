@@ -56,6 +56,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             var welcome by rememberSaveable { mutableStateOf(!welcomed) }
             var settings by rememberSaveable { mutableStateOf(false) }
+            var news by rememberSaveable { mutableStateOf(welcomed && News.isUnread(this)) }
             val language by Language.observe(this).collectAsStateWithLifecycle()
             MicMateTheme {
                 when {
@@ -69,6 +70,7 @@ class MainActivity : ComponentActivity() {
                         onOpenDeveloper = { open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS) },
                         onDone = {
                             preferences.edit { putBoolean(KEY_WELCOMED, true) }
+                            News.markRead(this) // all of it is new to a new user
                             welcome = false
                         },
                     )
@@ -89,6 +91,12 @@ class MainActivity : ComponentActivity() {
                         onSettings = { settings = true },
                         onUpdate = { Updater.install(this) },
                     )
+                }
+                if (news) {
+                    NewsDialog(language ?: "en") {
+                        News.markRead(this)
+                        news = false
+                    }
                 }
             }
         }

@@ -13,7 +13,7 @@ public sealed class Settings
     private Values _values;
 
     private sealed record Values(bool Italian, string? OutputId = null, bool HearYourself = false, bool Welcomed = false,
-        bool AutoUpdate = true);
+        bool AutoUpdate = true, bool KnowsTray = false, string? NewsSeen = null);
 
     public Settings(string? path = null)
     {
@@ -70,6 +70,20 @@ public sealed class Settings
     {
         get => _values.AutoUpdate;
         set => _values = _values with { AutoUpdate = value };
+    }
+
+    /// <summary>True once the user has been told that closing the window leaves MicMate running.</summary>
+    public bool KnowsTray
+    {
+        get => _values.KnowsTray;
+        set => _values = _values with { KnowsTray = value };
+    }
+
+    /// <summary>The last version whose news the user has seen. Versions before 0.1.2 left it empty.</summary>
+    public string? NewsSeen
+    {
+        get => _values.NewsSeen;
+        set => _values = _values with { NewsSeen = value };
     }
 
     /// <summary>Picks the text in the chosen language.</summary>

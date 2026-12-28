@@ -24,7 +24,13 @@ public static class Program
         var isApp = !Installer.ShouldInstall && !args.Contains("--uninstall");
         var first = true;
         using var single = isApp ? new Mutex(true, @"Local\MicMate", out first) : null;
-        return !first ? 0 : BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        if (!first)
+        {
+            // Opening MicMate while it waits in the tray brings its window back.
+            if (OperatingSystem.IsWindows() && !args.Contains(SingleCopy.BackgroundArgument)) SingleCopy.OpenTheOther();
+            return 0;
+        }
+        return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 
     public static AppBuilder BuildAvaloniaApp() =>

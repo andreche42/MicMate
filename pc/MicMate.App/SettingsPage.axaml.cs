@@ -121,8 +121,8 @@ public partial class SettingsPage : UserControl
         Outputs.ItemsSource = outputs;
         Outputs.SelectedItem = outputs.Find(o => o.Value == _settings.OutputId) ?? outputs[0];
         HearTitle.Text = T("Hear yourself", "Ascoltati");
-        HearText.Text = T("Plays your voice on this PC too. Use headphones to avoid echo.",
-            "Fa sentire la tua voce anche su questo PC. Usa le cuffie, o farà eco.");
+        HearText.Text = T("Plays your voice on this PC too. Use headphones to avoid echo. If you share your screen with sound, it will be in there too.",
+            "Fa sentire la tua voce anche su questo PC. Usa le cuffie, o farà eco. Se condividi lo schermo con l'audio, si sentirà anche lì.");
         Hear.IsChecked = _settings.HearYourself;
 
         StartupTitle.Text = T("Start with Windows", "Avvia con Windows");

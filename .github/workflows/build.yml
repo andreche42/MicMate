@@ -136,7 +136,7 @@ jobs:
                   Set-ItemProperty $key Value Allow
               }
           }
-          dotnet test pc/MicMate.Tests --no-build --filter VirtualMicTests
+          dotnet test pc/MicMate.Tests --no-build --filter VirtualMicTests --logger "console;verbosity=detailed"
 
       - name: Open the installed app
         run: ./scripts/screenshot.ps1 -Exe "$env:ProgramFiles\MicMate\MicMate.exe" -Out shots/windows-app.png

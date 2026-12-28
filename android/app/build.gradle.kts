@@ -13,8 +13,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Bump together with ApkVersion in pc/MicMate.App/App.axaml.cs, or the PC won't update the phone.
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
         // CI builds an old version this way, to watch it update itself from GitHub.
         providers.gradleProperty("oldVersion").orNull?.let {
             versionCode = 1

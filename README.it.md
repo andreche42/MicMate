@@ -86,6 +86,7 @@ Il Debug USB serve comunque, perché è quello che porta l'audio attraverso il c
 | Il telefono blocca l'installazione | Su Xiaomi, Redmi e Poco attiva anche **Installa tramite USB**, subito sotto Debug USB. |
 | L'audio si ferma a schermo spento | In MicMate sul telefono apri le **Impostazioni** e tocca **Consenti in background**. |
 | Discord non mostra CABLE Output | Riavvia il PC una volta, poi riavvia Discord. |
+| La tua voce si sente anche nell'audio dello schermo condiviso | Aggiorna MicMate e spegni **Ascoltati**. Poi, nelle impostazioni audio classiche di Windows, apri le proprietà di **CABLE Input**, vai su **Avanzate** e consenti alle applicazioni il controllo esclusivo. |
 
 ## 🧠 Come funziona
 

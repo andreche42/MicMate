@@ -1,11 +1,9 @@
 ## What's new
 
-- **The Android app now updates itself.** It downloads new versions from GitHub and tells you when they're ready. Android may ask you to confirm. You can turn this off in the settings.
-- **The phone reopens after an update.** If the phone is connected to the PC, MicMate opens again on its own.
-- **Different versions no longer get in each other's way.** The PC never replaces a newer app on the phone, and tells you if it's the one that needs updating.
-- **Better on small screens.** The MicMate window and the installer now fit small laptop screens.
+- **Your voice stays out of your stream.** When you shared your screen with sound, for example on Discord, your voice could also end up in the stream's audio, so people still heard you after you muted yourself. MicMate now sends it only to the virtual microphone.
+- **Hear yourself** plays your voice on the PC on purpose, so a stream still picks it up. The setting now says so.
 
-The Android app now uses the internet, but only to check for updates. Your voice still travels only through the cable.
+While MicMate is connected, other programs can't play sound into **CABLE Input**, the virtual microphone's input.
 
 ## Which file do I need?
 

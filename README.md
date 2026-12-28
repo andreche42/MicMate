@@ -86,6 +86,7 @@ USB debugging is still needed, because it is what carries the sound through the 
 | The phone blocks the install | On Xiaomi, Redmi and Poco, also turn on **Install via USB**, right below USB debugging. |
 | The sound stops with the screen off | In MicMate on the phone, open **Settings** and tap **Allow in background**. |
 | Discord doesn't show CABLE Output | Restart the PC once, then restart Discord. |
+| Your voice is also in the sound of your shared screen | Update MicMate and turn off **Hear yourself**. Then, in Windows' classic sound settings, open the properties of **CABLE Input**, go to **Advanced** and allow applications to take exclusive control. |
 
 ## 🧠 How it works
 

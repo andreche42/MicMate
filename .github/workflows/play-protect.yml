@@ -1,8 +1,14 @@
+# Run by hand before publishing: does Google Play Protect accept the APK of a Build run?
+# Its answer is about that exact file, so this takes the one in the draft release, not a new build.
 name: Play Protect
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      run: { description: 'Number of the Build run, from its address', required: true }
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   scan:
@@ -10,24 +16,25 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: MicMate-apk, run-id: '${{ inputs.run }}', github-token: '${{ github.token }}' }
+      # Temporary: the 0.1.2 code built again, to tell a refused file from refused code.
+      - uses: actions/checkout@v7
+        with: { ref: e7e398b87f3efad346529052c7d2a51aa977a6c8, path: old }
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v6
-      - name: Build the app, and the same with permission to install apps to compare
+      - name: Build 0.1.2 again
         env:
           KEYSTORE: ${{ secrets.MICMATE_KEYSTORE_BASE64 }}
           MICMATE_KEYSTORE_PASSWORD: ${{ secrets.MICMATE_KEYSTORE_PASSWORD }}
         run: |
-          mkdir -p shots
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
           export MICMATE_KEYSTORE="$RUNNER_TEMP/release.jks"
-          cd android
-          ./gradlew assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk ../MicMate.apk
-          sed -i 's|^    <uses-permission android:name="android.permission.INTERNET" />|&<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" /><uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />|' app/src/main/AndroidManifest.xml
-          ./gradlew assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk ../with-install.apk
-          cd .. && curl -fsSL -o released-0.1.2.apk https://github.com/andreche42/MicMate/releases/download/v0.1.2/MicMate.apk
+          (cd old/android && ./gradlew assembleRelease -PoldVersion=0.1.2)
+          cp old/android/app/build/outputs/apk/release/app-release.apk rebuilt-0.1.2.apk
+          curl -fsSL -o released-0.1.2.apk https://github.com/andreche42/MicMate/releases/download/v0.1.2/MicMate.apk
+          mkdir -p shots
           sha256sum *.apk
       - name: Allow the emulator to use KVM
         run: |
@@ -40,7 +47,7 @@ jobs:
           target: google_apis_playstore
           profile: pixel_7
           ram-size: 4096M
-          script: ./scripts/play-protect.sh MicMate.apk with-install.apk released-0.1.2.apk
+          script: ./scripts/play-protect.sh MicMate.apk rebuilt-0.1.2.apk released-0.1.2.apk
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: shots-play-protect, path: shots, if-no-files-found: ignore }

@@ -41,7 +41,17 @@ function Find-TrayIcon {
     $arrow = Find-OnScreen '*hidden icons*' $null
     if ($arrow) { Click $arrow; $icon = Find-OnScreen 'MicMate:*' $null }
     Save-Screen 'windows-tray'
-    if (!$icon) { throw 'MicMate has no icon next to the clock' }
+    if (!$icon) {
+        # What there is instead, to tell a missing icon from one with another name.
+        foreach ($window in [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', [Windows.Automation.Condition]::TrueCondition)) {
+            Write-Host "$($window.Current.ClassName) '$($window.Current.Name)'"
+            if ($window.Current.ClassName -notmatch 'Tray|Overflow|Xaml') { continue }
+            foreach ($item in $window.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)) {
+                Write-Host "    $($item.Current.ClassName) '$($item.Current.Name)' $($item.Current.AutomationId)"
+            }
+        }
+        throw 'MicMate has no icon next to the clock'
+    }
     return $icon
 }
 

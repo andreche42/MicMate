@@ -16,7 +16,7 @@ function Find-OnScreen($name, [string[]]$types, $processId, $seconds = 15) {
         $windows = if ($processId) {
             $auto::RootElement.FindAll('Children', (New-Object Windows.Automation.PropertyCondition $auto::ProcessIdProperty, $processId))
         } else {
-            $types | ForEach-Object { [Native.User]::FindWindow($_, $null) } | Where-Object { $_ -ne 0 } | ForEach-Object { $auto::FromHandle($_) }
+            $types | ForEach-Object { [Native.User]::FindWindow($_, [NullString]::Value) } | Where-Object { $_ -ne 0 } | ForEach-Object { $auto::FromHandle($_) }
         }
         foreach ($window in $windows) {
             foreach ($item in $window.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)) {

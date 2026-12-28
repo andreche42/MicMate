@@ -228,7 +228,12 @@ public class RealPhoneTests(ITestOutputHelper output)
             screen = await Screen();
             var match = Regex.Match(screen,
                 $"""(?:text|content-desc)="{Regex.Escape(label)}"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]" """.TrimEnd());
-            if (!match.Success) continue;
+            if (!match.Success)
+            {
+                // On a slow machine the emulator's own home screen hangs, and covers MicMate with a question.
+                if (label != "Wait" && screen.Contains("Pixel Launcher isn")) await Tap("Wait");
+                continue;
+            }
             if (screenshot is not null) await Screenshot(screenshot);
             int At(int group) => int.Parse(match.Groups[group].Value);
             await Shell($"input tap {(At(1) + At(3)) / 2} {(At(2) + At(4)) / 2}");

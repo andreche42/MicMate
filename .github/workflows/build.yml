@@ -70,6 +70,12 @@ jobs:
           ram-size: 4096M
           disable-animations: false
           script: MICMATE_ADB=$ANDROID_HOME/platform-tools/adb MICMATE_APK=$PWD/MicMate.apk MICMATE_NEWS_APK=$PWD/old.apk dotnet test pc/MicMate.Tests --no-build --filter RealPhoneTests --logger "console;verbosity=detailed" || (adb logcat -d -s MicMate MicMateUpdate AndroidRuntime:E ActivityManager:W | tail -80; exit 1)
+      - name: Print a picture (temporary)
+        if: always()
+        run: |
+          pip install -q pillow
+          python3 -c "from PIL import Image; Image.open('shots/android-news.png').convert('RGB').resize((540, 1200)).save('/tmp/n.jpg', quality=70)"
+          echo "SHOT android-news"; base64 -w 3000 /tmp/n.jpg | sed 's/^/B64 /'
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: shots-android, path: shots, if-no-files-found: ignore }
@@ -141,6 +147,17 @@ jobs:
       - name: Open the installed app
         run: ./scripts/test-tray.ps1 -Exe "$env:ProgramFiles\MicMate\MicMate.exe" -Shots shots
 
+      - name: Print the pictures (temporary)
+        if: always()
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem shots/windows-app.png, shots/windows-tray*.png -ErrorAction Ignore) {
+              $m = New-Object IO.MemoryStream
+              $i = [Drawing.Image]::FromFile($f.FullName); $i.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg); $i.Dispose()
+              $b = [Convert]::ToBase64String($m.ToArray())
+              Write-Host "SHOT $($f.BaseName)"
+              for ($o = 0; $o -lt $b.Length; $o += 3000) { Write-Host "B64 $($b.Substring($o, [Math]::Min(3000, $b.Length - $o)))" }
+          }
       - name: Uninstall
         run: |
           Start-Process "$env:ProgramFiles\MicMate\MicMate.exe" --remove -Wait

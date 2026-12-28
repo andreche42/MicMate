@@ -13,7 +13,6 @@ Add-Type -Namespace Native -Name User -MemberDefinition @'
 function Find-OnScreen($name, [string[]]$types, $processId, $seconds = 15) {
     $auto = [Windows.Automation.AutomationElement]
     for ($i = 0; $i -lt $seconds; $i++) {
-        # The flyout with the hidden icons is not in the list of all windows, so ask for it by type.
         $windows = if ($processId) {
             $auto::RootElement.FindAll('Children', (New-Object Windows.Automation.PropertyCondition $auto::ProcessIdProperty, $processId))
         } else {
@@ -40,10 +39,10 @@ function Click($item, [switch]$right) {
 # Windows 11 puts new icons behind the small arrow.
 function Find-TrayIcon {
     $taskbar, $flyout = 'Shell_TrayWnd', 'TopLevelWindowForOverflowXamlIsland'
-    $icon = Find-OnScreen 'MicMate:*' $taskbar -seconds 2
+    $icon = Find-OnScreen '*MicMate:*' $taskbar -seconds 2
     if (!$icon) {
         $arrow = Find-OnScreen '*hidden icons*' $taskbar
-        if ($arrow) { Click $arrow; Start-Sleep 1; $icon = Find-OnScreen 'MicMate:*' $flyout }
+        if ($arrow) { Click $arrow; Start-Sleep 1; $icon = Find-OnScreen '*MicMate:*' $flyout }
     }
     Save-Screen 'windows-tray'
     if (!$icon) { throw 'MicMate has no icon next to the clock' }

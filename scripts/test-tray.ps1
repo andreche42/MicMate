@@ -3,20 +3,23 @@
 param([Parameter(Mandatory)][string]$Exe, [Parameter(Mandatory)][string]$Shots)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
-Add-Type -Namespace Native -Name Mouse -MemberDefinition @'
+Add-Type -Namespace Native -Name User -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string type, string title);
 [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
 '@
 
-# The first thing on the screen with a name like this, inside the windows of one process if given.
-function Find-OnScreen($name, $processId, $seconds = 15) {
+# The first thing with a name like this inside the given kinds of windows, or those of one process.
+function Find-OnScreen($name, [string[]]$types, $processId, $seconds = 15) {
     $auto = [Windows.Automation.AutomationElement]
-    $windows = if ($processId) { New-Object Windows.Automation.PropertyCondition $auto::ProcessIdProperty, $processId }
-               else { [Windows.Automation.Condition]::TrueCondition }
     for ($i = 0; $i -lt $seconds; $i++) {
-        foreach ($window in $auto::RootElement.FindAll('Children', $windows)) {
-            # Without a process, only the taskbar and the flyout with its hidden icons matter.
-            if (!$processId -and $window.Current.ClassName -notin 'Shell_TrayWnd', 'TopLevelWindowForOverflowXamlIsland') { continue }
+        # The flyout with the hidden icons is not in the list of all windows, so ask for it by type.
+        $windows = if ($processId) {
+            $auto::RootElement.FindAll('Children', (New-Object Windows.Automation.PropertyCondition $auto::ProcessIdProperty, $processId))
+        } else {
+            $types | ForEach-Object { [Native.User]::FindWindow($_, $null) } | Where-Object { $_ -ne 0 } | ForEach-Object { $auto::FromHandle($_) }
+        }
+        foreach ($window in $windows) {
             foreach ($item in $window.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)) {
                 if ($item.Current.Name -like $name -and !$item.Current.BoundingRectangle.IsEmpty) { return $item }
             }
@@ -27,31 +30,23 @@ function Find-OnScreen($name, $processId, $seconds = 15) {
 
 function Click($item, [switch]$right) {
     $box = $item.Current.BoundingRectangle
-    [Native.Mouse]::SetCursorPos($box.X + $box.Width / 2, $box.Y + $box.Height / 2) | Out-Null
+    [Native.User]::SetCursorPos($box.X + $box.Width / 2, $box.Y + $box.Height / 2) | Out-Null
     Start-Sleep -Milliseconds 300
     $down, $up = if ($right) { 8, 16 } else { 2, 4 }
-    [Native.Mouse]::mouse_event($down, 0, 0, 0, [UIntPtr]::Zero)
-    [Native.Mouse]::mouse_event($up, 0, 0, 0, [UIntPtr]::Zero)
+    [Native.User]::mouse_event($down, 0, 0, 0, [UIntPtr]::Zero)
+    [Native.User]::mouse_event($up, 0, 0, 0, [UIntPtr]::Zero)
 }
 
 # Windows 11 puts new icons behind the small arrow.
 function Find-TrayIcon {
-    $icon = Find-OnScreen 'MicMate:*' $null 2
-    if ($icon) { return $icon }
-    $arrow = Find-OnScreen '*hidden icons*' $null
-    if ($arrow) { Click $arrow; $icon = Find-OnScreen 'MicMate:*' $null }
-    Save-Screen 'windows-tray'
+    $taskbar, $flyout = 'Shell_TrayWnd', 'TopLevelWindowForOverflowXamlIsland'
+    $icon = Find-OnScreen 'MicMate:*' $taskbar -seconds 2
     if (!$icon) {
-        # What there is instead, to tell a missing icon from one with another name.
-        foreach ($window in [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', [Windows.Automation.Condition]::TrueCondition)) {
-            Write-Host "$($window.Current.ClassName) '$($window.Current.Name)'"
-            if ($window.Current.ClassName -notmatch 'Tray|Overflow|Xaml') { continue }
-            foreach ($item in $window.FindAll('Descendants', [Windows.Automation.Condition]::TrueCondition)) {
-                Write-Host "    $($item.Current.ClassName) '$($item.Current.Name)' $($item.Current.AutomationId)"
-            }
-        }
-        throw 'MicMate has no icon next to the clock'
+        $arrow = Find-OnScreen '*hidden icons*' $taskbar
+        if ($arrow) { Click $arrow; Start-Sleep 1; $icon = Find-OnScreen 'MicMate:*' $flyout }
     }
+    Save-Screen 'windows-tray'
+    if (!$icon) { throw 'MicMate has no icon next to the clock' }
     return $icon
 }
 
@@ -108,7 +103,7 @@ Start-Sleep 2
 Wait-Window $app $false 'A second start in the background opened the window'
 Write-Host 'It starts in the tray.'
 Click (Find-TrayIcon) -right
-$quit = Find-OnScreen 'Quit' $app.Id
+$quit = Find-OnScreen 'Quit' -processId $app.Id
 Save-Screen 'windows-tray-menu'
 if (!$quit) { throw 'The icon has no menu' }
 Click $quit
